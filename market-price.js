@@ -59,7 +59,7 @@
   // 중국술: 중국 현지 소매가(위안, 500ml). 2026년 12월 酒价内参·今日酒价 등, 생초(띠) 마오타이는 12-15 낱병 시세. 정가는 i茅台 판매가
   const BAIJIU = [
     ["moutai-feitian", 1639, 1753], ["b-moutai1935", 738, 679], ["b-kweichowmoutaijingpin", 0, 2384], ["b-moutaiprince", 218, 175, 200],
-    ["b-kweichowmoutaizodiacyearofthehorse", 1899, 1830], ["b-kweichowmoutaizodiacyearofthesnake", 2499, 2000], ["b-kweichowmoutaizodiacyearofthedragon", 2499, 2020],
+    /* 말띠는 2014년판인지 2026년판인지 항목에 없어 뺌 */ ["b-kweichowmoutaizodiacyearofthesnake", 2499, 2000], ["b-kweichowmoutaizodiacyearofthedragon", 2499, 2020],
     ["b-kweichowmoutaizodiacyearoftherabbit", 2499, 1800], ["b-kweichowmoutaizodiacyearofthetiger", 2499, 1900],
     ["wuliangye", 0, 778, 785], ["b-wuliangyepuwu8thgeneration500ml", 0, 778, 785], ["guojiao-1573", 0, 864, 871],
     ["b-langjiuqinghualang20", 0, 675], ["b-fenjiuqinghua20", 0, 376], ["b-qinghuafenjiu20", 0, 376], ["b-junpinxijiu", 0, 621],
