@@ -4881,9 +4881,13 @@ Object.assign(window.I18N_X, {"ml": {"fr": {"페어링": "Accords", "술검색":
 })();
 /* v392: 사케 일본 현지 정가·시세 */
 (() => { const X = window.I18N_X; const U = (ko, ja, en, fr, it, zh) => { X.ui.push([ko, ja, en]); X.ml.fr[ko] = fr; X.ml.it[ko] = it; X.ml.zh[ko] = zh; };
-  U("일본 정가", "日本の定価", "Japan list price", "Prix conseillé au Japon", "Prezzo di listino in Giappone", "日本定价");
-  U("일본 참고 정가", "日本の参考定価", "Japan reference list price", "Prix de référence au Japon", "Prezzo di riferimento in Giappone", "日本参考定价");
-  U("일본 시세", "日本の実勢価格", "Japan market price", "Prix du marché au Japon", "Prezzo di mercato in Giappone", "日本市场价");
+  U("현지 정가", "現地の定価", "Local list price", "Prix conseillé local", "Prezzo di listino locale", "当地定价");
+  U("현지 참고 정가", "現地の参考定価", "Local reference list price", "Prix de référence local", "Prezzo di riferimento locale", "当地参考定价");
+  U("현지 시세", "現地の実勢価格", "Local market price", "Prix du marché local", "Prezzo di mercato locale", "当地市场价");
+  U("시세는 판매 표시가와 낙찰가를 검색해 정리한 값이라 실제 거래가와 다를 수 있어요.", "実勢価格は販売表示価格と落札価格を検索してまとめた値で、実際の取引価格と異なることがあります。", "Market prices are compiled from listed and auction prices found online and may differ from actual sales.", "Les prix du marché proviennent d’annonces et d’enchères en ligne et peuvent différer des ventes réelles.", "I prezzi di mercato derivano da annunci e aste online e possono differire dalle vendite reali.", "市场价根据网上标价和拍卖成交价整理，可能与实际成交价不同。");
+  U("실제 판매가는 위 사이트에서 확인하세요.", "実際の販売価格は上のサイトで確認してください。", "Check the sites above for actual prices.", "Consultez les sites ci-dessus pour les prix réels.", "Controlla i prezzi reali sui siti qui sopra.", "实际售价请在上方网站确认。");
+  U("시세", "実勢", "Market", "Marché", "Mercato", "市场价");
+  U("정가", "定価", "List", "Conseillé", "Listino", "定价");
   U("2026년 12월 검색 기준", "2026年12月の検索時点", "As searched in December 2026", "Recherche de décembre 2026", "Ricerca di dicembre 2026", "2026年12月搜索结果");
   U("일본 현지 시세는 아래 링크에서 확인하세요", "日本の実勢価格は下のリンクで確認してください", "Check the Japanese market price via the links below", "Consultez le prix au Japon via les liens ci-dessous", "Controlla il prezzo in Giappone ai link qui sotto", "请通过下方链接查看日本市场价");
 })();
