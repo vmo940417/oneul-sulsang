@@ -200,16 +200,7 @@
     }
     // 점수가 높은 술부터. 1등 점수의 병끼리는 날마다 순서를 바꾼다
     const best = list.filter((p) => p.r.score === top), rot = best.length ? (dayNo() * 7) % best.length : 0;
-    let order = [...best.slice(rot), ...best.slice(0, rot), ...list.filter((p) => p.r.score < top)];
-    // v383: 공동 1등이면 앞에 세운 술의 병이 먼저, 소주·막걸리 병은 두 번째
-    if (rows[0].coTop && rows[1]?.coTop) {
-      const turns = (a) => (a.length ? [...a.slice((dayNo() * 7) % a.length), ...a.slice(0, (dayNo() * 7) % a.length)] : a);
-      const first = turns(best.filter((p) => p.r.beverage.id === rows[0].beverage.id)), second = turns(best.filter((p) => p.r.beverage.id === rows[1].beverage.id));
-      if (first.length && second.length) {
-        const two = [first[0], second[0]];
-        order = [...two, ...order.filter((p) => !two.includes(p))];
-      }
-    }
+    const order = [...best.slice(rot), ...best.slice(0, rot), ...list.filter((p) => p.r.score < top)];
     const base = order[0] || null;
     let main = order.length ? order[turn % order.length] : null;
     if (fixed) {
@@ -442,7 +433,6 @@ function renderPair() {
     const res = engine.pair(food);
     drawCellar(res.food);
     const rows = res.results.filter((r) => filter === "all" || r.beverage.type === filter);
-    const coTop = !!(rows[0]?.coTop && rows[1]?.coTop);   // 소주·막걸리 공동 1등 (둘 다 보일 때만)
     const foodName = res.food.name_ko, fixed = queryParam("b");
     let turn = 0, sel = fixed;   // sel = 가격대에서 고르거나 링크로 받은 병
     const open = A().store.get("pairFull", false);
@@ -452,7 +442,7 @@ function renderPair() {
       <div id="ppick"></div>
       <button type="button" class="btn ghost block" id="pfullBtn" aria-expanded="${open}"></button>
       <div id="pfull" class="${open ? "" : "hidden"}"><p class="hint">술의 스타일별 점수예요. 누르면 그 스타일의 술을 모두 볼 수 있어요.</p>
-        <div class="list">${rows.map((r, i) => { const co = coTop && (i < 2 || (r.coTop && r.score === rows[0].score)); return styleRow(r, co ? 1 : i + 1, foodName, co); }).join("")}</div></div>`;
+        <div class="list">${rows.map((r, i) => styleRow(r, i + 1, foodName)).join("")}</div></div>`;
     // 상세를 보고 '뒤로' 와도 지금 고른 병이 그대로 있게 주소에 남긴다
     const keep = () => {
       const id = $("#ppick .pk-main")?.dataset.id;
@@ -637,12 +627,12 @@ function renderPair() {
     const list = A().cellar?.()?.pairingList() || [];
     return { food, known: !!known, mount: (el) => { if (list.length) mountCellarPicks(el, food, list); } };
   }
-  function styleRow(r, rank, foodName, co) {
+  function styleRow(r, rank, foodName) {
     const { esc, enc } = A();
     const b = r.beverage, n = productsOf(b.id).length, why = topReason(r.reasons, r.score);
     return `<a class="item p-row" href="#/style/${enc(b.id)}?f=${enc(foodName)}">
       <span class="dot cat-${catOf(b)}">${window.bottle(catOf(b))}${A().labelThumb({ cat: catOf(b), ko: b.name_ko, en: b.name_en })}</span>
-      <span class="meta"><div class="name"><span class="p-rank">${rank}</span>${esc(b.name_ko)}${co ? `<span class="p-co">${A().t ? A().t("공동 1등") : "공동 1등"}</span>` : ""}</div>
+      <span class="meta"><div class="name"><span class="p-rank">${rank}</span>${esc(b.name_ko)}</div>
         <div class="sub">${esc(TYPE_LABEL[b.type])} · ${esc(b.category)} · ${b.abv}%${n ? ` · 수록 ${n}종` : ""}</div>
         ${why ? `<div class="sub p-why ${why.impact >= 0 ? "plus" : "minus"}">${why.impact >= 0 ? "✓" : "✗"} ${esc(why.text)}</div>` : ""}</span>
       <span class="p-score ${scoreClass(r.score)}"><b>${r.score}</b>점</span></a>`;
@@ -676,7 +666,7 @@ function renderPair() {
       ${pr ? fold(`${esc(food.name_ko)}와의 궁합 <span class="p-score inline ${scoreClass(pr.score)}"><b>${pr.score}</b>점</span>`, `${reasonsHtml(pr.reasons, 4)}
         ${pr.principles ? `<div class="p-prin"><div class="p-prin-h">페어링 7원칙 점수 <small>원칙별 배점 합계 100</small></div>${pr.principles.map((x) => `<div class="p-pr ${x.score / x.max >= 0.8 ? "good" : x.score / x.max < 0.45 ? "bad" : ""}">
           <div class="p-pr-top"><b>${esc(x.label)}</b><span>${Math.round(x.score)} / ${x.max}</span></div>
-          <i><em style="width:${Math.round((x.score / x.max) * 100)}%"></em></i><small>${esc(x.text)}</small></div>`).join("")}${pr.classic ? `<p class="hint">한국에서 흔히 함께 즐기는 조합이라 7원칙 점수에 가산점을 더했어요.</p>` : ""}</div>` : ""}`) : ""}
+          <i><em style="width:${Math.round((x.score / x.max) * 100)}%"></em></i><small>${esc(x.text)}</small></div>`).join("")}${pr.classic ? `<p class="hint">${pr.classic === "old" ? "오래 사랑받아 온 조합이라 7원칙 점수에 가산점을 더했어요." : "한국에서 흔히 함께 즐기는 조합이라 7원칙 점수에 가산점을 더했어요."}</p>` : ""}</div>` : ""}`) : ""}
       ${fold(`맛 프로파일 <small class="p-muted">0~5</small>`, `<div class="p-bars cat-text-${catOf(b)}">${axes.map(([k, l]) => `<div class="p-bar"><span>${l}</span><i><em style="width:${(b.profile[k] / 5) * 100}%"></em></i><span>${b.profile[k].toFixed(1)}</span></div>`).join("")}</div>`)}
       ${fold(`이 스타일의 술 <small class="p-muted">${items.length ? `수록 ${items.length}종` : "수록 제품 없음"}</small>`, items.length
         ? `<div class="chips" id="sSort" style="padding:0 0 8px">${Object.entries(SORTS).map(([k, v]) => `<button class="chip ${sort === k ? "active" : ""}" data-s="${k}">${v}</button>`).join("")}</div><div id="sprod"></div>`
