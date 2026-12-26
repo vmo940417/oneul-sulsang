@@ -358,14 +358,29 @@ async function main() {
       for (const [k, id] of [["소주", "b-chamisuloriginal"], ["맥주", "b-cassfresh"], ["막걸리", "b-jipyeongsaengssalmakgeolli"], ["와인", "talbot"]]) {
         await p.goto(BASE + "#/item/" + id); await p.waitForSelector("#toCellar"); await p.click("#toCellar"); size[k] = await p.$eval('#editSheet [name="size"]', (x) => x.value); await p.click("#editSheet [data-close]"); }
       check("셀러: 술 종류에 맞는 기본 용량", JSON.stringify(size) === JSON.stringify({ 소주: "360", 맥주: "500", 막걸리: "750", 와인: "750" }), JSON.stringify(size));
-      const r = await p.evaluate(() => { const P = window.Pairing, top = (n) => P.engine.pair(n).results[0].beverage.id, two = (n) => P.engine.pair(n).results[1].beverage.id; let bad = [];
+      const r = await p.evaluate(() => { const P = window.Pairing, top = (n) => P.engine.pair(n).results[0].beverage.id; let bad = [];
         for (const f of P.data.foods) { const all = P.engine.pair(f.name_ko).results; for (const t of ["all", "wine", "sake", "korean", "beer"]) { const x = P.pickBottles(t === "all" ? all : all.filter((r) => r.beverage.type === t)); if (x.main && x.bands.some((b) => b.r.score > x.main.r.score)) bad.push(f.name_ko + "/" + t); } }
-        return { bad, 삼겹살: two("삼겹살"), 치킨: top("후라이드 치킨"), 해물파전: top("해물파전"), 스테이크: top("스테이크"), 공동: ["삼겹살"].every((n) => { const x = P.engine.pair(n).results; return x[0].score === x[1].score && x[1].coTop; }),
-          단독: ["해물파전", "알탕", "광어회 / 흰살 생선회"].every((n) => !P.engine.pair(n).results[0].coTop),
-          v385: ["알탕", "수제 햄버거", "스테이크 프리트", "생굴", "도미회"].map(top).join(), 이름: P.data.foods.filter((f) => P.engine.findFood(f.name_ko).name_ko !== f.name_ko).map((f) => f.name_ko) }; });
+        return { bad, 삼겹살: top("삼겹살"), 치킨: top("후라이드 치킨"), 해물파전: top("해물파전"), 스테이크: top("스테이크") }; });
       check("추천: 대표 술보다 점수가 높은 술이 목록에 없음", !r.bad.length, r.bad.slice(0, 5).join());
-      check("추천: 삼겹살 소주는 공동 1등 두 번째 · 3점 넘게 앞서면 단독 1등(파전 막걸리) · 치킨 맥주", r.삼겹살 === "soju_diluted" && r.치킨 === "beer_lager" && r.해물파전 === "makgeolli" && r.공동 && r.단독 && r.스테이크 === "cabernet_sauvignon", JSON.stringify(r));
-      check("추천(v385): 어색한 1위 수정 · 이름이 같은 음식을 먼저 찾음", r.v385 === "soju_diluted,malbec,nebbiolo,chablis,sake_honjozo" && !r.이름.length, r.v385 + " " + r.이름.join());
+      check("추천: 삼겹살 소주 · 파전 막걸리 · 치킨 맥주", r.삼겹살 === "soju_diluted" && r.치킨 === "beer_lager" && r.해물파전 === "makgeolli" && r.스테이크 === "cabernet_sauvignon", JSON.stringify(r));
+      const q = await p.evaluate(() => { const { engine: E, data: D } = window.Pairing, out = { name: [], real: [], order: [], red: [], sweet: [], neb: [], sushi: [] };
+        for (const f of D.foods) { if (E.findFood(f.name_ko).name_ko !== f.name_ko) out.name.push(f.name_ko);
+          const x = E.pair(f.name_ko).results, t = x[0], b = t.beverage, dessert = f.protein === "dessert" || f.tags.includes("dessert") || f.cuisine === "안주·디저트";
+          if (E.scorePairing(b, f).score !== t.score) out.real.push(f.name_ko);
+          if (x.some((r, i) => i && r.score > x[i - 1].score)) out.order.push(f.name_ko);
+          if (((f.cuisine === "일식" && f.tags.some((g) => g === "sushi" || g === "raw_fish")) || /^광어회/.test(f.name_ko)) && b.type !== "sake") out.sushi.push(f.name_ko);
+          if (b.category === "레드" && f.tags.includes("raw_fish")) out.red.push(f.name_ko);
+          if (b.profile.sweetness >= 3.5 && !dessert && !f.tags.some((g) => /_cheese|foie/.test(g))) out.sweet.push(f.name_ko);
+          if (b.id === "nebbiolo" && (["중식", "아시아"].includes(f.cuisine) || /버거|피자|카레|커리|샌드위치|함박/.test(f.name_ko))) out.neb.push(f.name_ko); }
+        return out; });
+      const aw = await p.evaluate(() => { const { engine: E, data: D } = window.Pairing, top = (n) => E.pair(n).results[0].beverage.id;
+        return { bad: D.foods.filter((f) => (["중식", "일식", "아시아"].includes(f.cuisine) && /^(soju_|makgeolli)/.test(top(f.name_ko))) || (!["한식", "일식"].includes(f.cuisine) && top(f.name_ko) === "sake_kimoto")).map((f) => f.name_ko),
+          tops: ["콰트로 포르마지 피자", "간짜장", "뼈해장국", "막창구이", "양곱창구이", "삼겹살 구이"].map(top).join() }; });
+      check("추천(v387): 중식·일식·아시아에 소주·막걸리, 한식·일식 밖에 기모토가 1등이 아님", !aw.bad.length && aw.tops === "beer_lager,baijiu_light,soju_diluted,soju_diluted,soju_diluted,soju_diluted", JSON.stringify(aw));
+      check("추천: 이름이 똑같은 음식을 먼저 찾음", !q.name.length, q.name.slice(0, 5).join());
+      check("추천: 1등 점수가 실제 점수이고 점수 순서대로 보임", !q.real.length && !q.order.length, [...q.real, ...q.order].slice(0, 5).join());
+      check("추천: 초밥·회는 사케가 1등", !q.sushi.length, q.sushi.join());
+      check("추천: 날생선에 레드 · 식사 요리에 단술 · 일상 음식에 네비올로가 1등이 아님", !q.red.length && !q.sweet.length && !q.neb.length, JSON.stringify(q));
       await c.close();
     });
 

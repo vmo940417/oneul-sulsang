@@ -40,22 +40,45 @@
      맛의 원칙만으로는 담기지 않는 '늘 같이 먹는 조합'이라 7원칙 합계에 가산점을 준다. 화면에도 이유로 밝힌다. */
   const SOJU_FOOD = /삼겹|목살|항정|갈매기살|돼지갈비 \(|곱창|막창|대창|족발|보쌈|수육|편육|머리고기|닭발|닭똥집|오돌뼈|두루치기|제육볶음|감자탕|순대국|순대볶음|김치찌개|부대찌개|매운탕|해물탕|알탕|조개탕|꽃게탕|대구탕|어묵탕|어묵전골|해물전골|낙지전골|닭볶음탕|골뱅이|아구찜|아귀찜|해물찜|꼼장어|곰장어|쭈꾸미|주꾸미|낙곱새|불낙|오징어볶음|낙지볶음|산낙지|광어회|물회|과메기|조개구이|뼈해장국/;
   const BEER_KO = /치킨|통닭|닭강정|파닭|골뱅이|노가리|먹태|쥐포|한치구이|마른오징어|감자튀김|감자칩|어니언링|치즈스틱|소시지 구이|나초|프레첼|땅콩|팝콘|떡볶이/;   // 한식·안주
-  const BEER_ETC = /피자|버거|핫도그|버팔로|치킨 텐더|피시 ?앤 ?칩스|감자튀김|가라아게|군만두|교자|꼬치|소시지|삼겹살 구이|마라/;   // 그 밖에 흔히 곁들이는 음식
+  const BEER_ETC = /부리토|탕수육|꿔바로우|깐풍|케밥|커리|카레|함박|야키소바|야키니쿠|호루몬|버팔로|치킨 텐더|피시 ?앤 ?칩스|감자튀김|가라아게|군만두|교자|꼬치|소시지|삼겹살 구이|마라/;   // 그 밖에 흔히 곁들이는 음식
+  const SAKE_RAW = /^sake_(honjozo|junmai|junmai_ginjo|junmai_daiginjo|ginjo|nama|kimoto)$/;
+  const sushiOrSashimi = (food) => (food.cuisine === '일식' && has(food, 'sushi', 'raw_fish')) || /^광어회/.test(food.name_ko);
+  const BAIJIU_FOOD = /짜장|탕수|꿔바로우|탕추|회과육|양꼬치|깐풍|라조기|유산슬|동파육|고추잡채|샤오러우|마라샹궈|훠궈/;
+  /* v385: 네비올로(바롤로급)는 스테이크·한우·찜, 이탈리아·프랑스·스페인 고기 요리처럼 제자리가 있는 음식에서만 제 점수를 준다.
+     탄닌·산도가 모두 높아 원칙 점수만으로는 햄버거·카레·짜장면까지 1등이 되기 때문이다. */
+  const FINE_DINING = /한우|소갈비|와규|스테이크|프라임 립|로스트비프|서프 앤 터프|웰링턴|아사도|양고기 스튜|양갈비|트러플|푸아그라/;
+  const CASUAL = /함박|치즈스테이크|피자|샌드위치|버거/;
+  const nebbioloHome = (food) => !CASUAL.test(food.name_ko) && (['이탈리아식', '프랑스식', '스페인식'].includes(food.cuisine) || FINE_DINING.test(food.name_ko) || has(food, 'truffle', 'hard_cheese'));
+  const NEB_CUT = 10, SWEET_CUT = 12, RAW_RED_CUT = 12;   // 100점 합계에서 빼는 값
+  const isDessert = (food) => food.protein === 'dessert' || has(food, 'dessert');
+  const sweetFriend = (food) => !CASUAL.test(food.name_ko) && has(food, 'blue_cheese', 'hard_cheese', 'washed_cheese', 'foie_gras');
+  const BEER_FAST = /피자|버거|핫도그|필리 치즈|샌드위치/;
   const NOT_BEER = /샐러드|수프|스튜|덮밥|파스타/;
   const MAK_FOOD = /파전|빈대떡|두부김치|도토리묵|홍어|보쌈|김치전/;
   const isKorean = (food) => food.cuisine === '한식' || !food.cuisine;
   function classicOf(bev, food) {
     const n = food.name_ko;
-    if (bev.id === 'soju_diluted') return isKorean(food) && SOJU_FOOD.test(n) ? 0.93 : 0;
+    // v386: 초밥·회는 사케가 앞선다 (한식 광어회도 소주는 그다음)
+    if (SAKE_RAW.test(bev.id) && sushiOrSashimi(food)) return 0.85;
+    if (bev.id === 'soju_diluted' && sushiOrSashimi(food)) return isKorean(food) ? 0.6 : 0;
+    if (bev.id === 'soju_diluted') return isKorean(food) && SOJU_FOOD.test(n) ? (/곱창|막창|대창/.test(n) ? 0.97 : 0.93) : 0;
     if (bev.id === 'soju_distilled') return isKorean(food) && SOJU_FOOD.test(n) ? 0.6 : 0;
-    if (bev.id === 'beer_lager') return NOT_BEER.test(n) ? 0 : (isKorean(food) || food.cuisine === '안주·디저트') && BEER_KO.test(n) ? 0.88 : BEER_ETC.test(n) ? 0.5 : 0;
+    if (bev.id === 'beer_lager') return NOT_BEER.test(n) ? 0 : (isKorean(food) || food.cuisine === '안주·디저트') && BEER_KO.test(n) ? 0.88 : BEER_FAST.test(n) ? 0.7 : BEER_ETC.test(n) ? 0.5 : 0;
+    // v385: 중국 요리와 고량주(청향형), 양꼬치·버거·피자·카레와 라거, 생굴과 샤블리·샴페인·사케
+    if (bev.id === 'baijiu_light') return food.cuisine === '중식' && BAIJIU_FOOD.test(n) ? (/짜장|탕수|꿔바로우|탕추위/.test(n) ? 0.85 : 0.65) : 0;
+    if (bev.id === 'zinfandel') return food.cuisine === '양식' && has(food, 'bbq') ? 0.6 : 0;
+    if (/^(chablis|champagne|sake_junmai_ginjo)$/.test(bev.id)) return has(food, 'oyster') && has(food, 'raw_fish') ? (bev.id === 'chablis' ? 0.75 : bev.id === 'champagne' ? 0.7 : 0.6) : 0;
     if (bev.id === 'makgeolli') return isKorean(food) && (has(food, 'jeon') || MAK_FOOD.test(n)) ? 0.7 : 0;
     return 0;
   }
+  const OLD_PAIR = new Set(['chablis', 'champagne', 'zinfandel', 'sake_honjozo', 'sake_junmai', 'sake_junmai_ginjo', 'sake_junmai_daiginjo', 'sake_ginjo', 'sake_nama', 'sake_kimoto']);   // 한국이 아니라 세계적으로 알려진 조합
   const CLASSIC_TOP = 85;
   // v383: 치즈·양식에서는 막걸리 점수를 낮춘다
   const WESTERN = ['양식', '이탈리아식', '프랑스식', '스페인식'], WESTERN_MAK = 12;
-  const LOCAL = /^(soju_diluted|soju_distilled|makgeolli)$/;
+  // v387: 제 나라 음식이 아닌 자리에서 소주·막걸리(중식·일식·아시아)와 기모토·야마하이(한식·일식 밖)가 맛 점수만으로 1등이 되지 않게 낮춘다
+  const LOCAL = /^(soju_diluted|soju_distilled|makgeolli)$/, AWAY_CUT = 8;
+  const awayCut = (bev, food) => (LOCAL.test(bev.id) && ['중식', '일식', '아시아'].includes(food.cuisine))
+    || (bev.id === 'sake_kimoto' && food.cuisine && !['한식', '일식'].includes(food.cuisine)) ? AWAY_CUT : 0;
   const cheeseOrWestern = (food) => WESTERN.includes(food.cuisine) || food.protein === 'cheese' || /치즈/.test(food.name_ko);
   const has = (food, ...tags) => tags.some((t) => food.tags.includes(t));
 
@@ -66,9 +89,7 @@
         // 디저트는 바디만이 아니라 '단맛의 무게'까지 함께 본다 (가볍고 달콤한 모스카토도 케이크와 균형을 이룸)
         const dessert = food && (food.protein === 'dessert' || (food.tags || []).includes('dessert'));
         const body = dessert ? (b.body + b.sweetness) / 2 : b.body;
-        let d = 0.7 * Math.abs(body - f.intensity) + 0.3 * Math.abs(b.aroma - f.intensity);
-        // v385: 날생선·초밥·굴에는 탄닌 없고 산도 있는 가벼운 와인·사케의 무게 차이를 덜 본다
-        if (food && SEAFOOD.has(food.protein) && has(food, 'raw_fish', 'sushi', 'oyster') && (bev.type === 'wine' || bev.type === 'sake') && b.tannin < 1 && b.acidity >= 2.5 && b.body <= 3 && body > f.intensity) d = Math.max(0, d - 0.6);
+        const d = 0.7 * Math.abs(body - f.intensity) + 0.3 * Math.abs(b.aroma - f.intensity);
         const v = clamp01(1 - d / 2.5);
         // 도수 30% 이상 증류주는 바디가 맞아도 식사 요리에선 알코올이 앞선다 — 제 나라 음식(백주↔중식)이 아니면 상한
         if (bev && bev.abv >= 30 && bev.home_cuisine !== food.cuisine && v > 0.75) return [0.75, '도수가 높아 식사 요리와는 술이 앞서기 쉽습니다'];
@@ -113,9 +134,7 @@
         const dessert = food.protein === 'dessert' || has(food, 'dessert');
         const lim = dessert ? 0.5 : 1.5;
         if (gap > lim) return [clamp01(NEUTRAL - (gap - lim) * 0.45), '음식이 술보다 달아 술이 시고 밋밋하게 느껴집니다'];
-        if (f.sweet >= 3.5 && gap <= 0.5 && dessert) return [1, '술이 음식만큼 달아 디저트와 조화를 이룹니다'];
-        // v385: 단 소스 요리(탕수육·바비큐 립 등)는 디저트가 아니므로 아주 단 술은 감점 (짭짤한 치즈·푸아그라는 예외)
-        if (!dessert && b.sweetness >= 3.5 && !has(food, 'blue_cheese', 'hard_cheese', 'washed_cheese', 'foie_gras')) return [clamp01(NEUTRAL - (b.sweetness - 2) * 0.2), '술이 너무 달아 식사 요리와 겉돕니다'];
+        if (f.sweet >= 3.5 && gap <= 0.5) return [1, '술이 음식만큼 달아 디저트와 조화를 이룹니다'];
         const excess = -gap - 1.5;
         const saltyRich = has(food, 'blue_cheese', 'hard_cheese', 'washed_cheese', 'foie_gras');   // 단맛-짠맛 대비가 통하는 짭짤한 치즈·푸아그라만
         if (excess > 0 && !saltyRich) return [clamp01(NEUTRAL - excess * 0.45), '술이 너무 달아 식사 요리와 겉돕니다'];
@@ -195,17 +214,19 @@
       if (f.spice >= 2.5 && f.sweet < 3.5 && food.protein !== 'dessert' && b.sweetness >= 4 && /스위트|주정강화/.test(bev.category || '')) {
         const d = (f.spice - 1.5) * 3; total -= d; reasons.push({ text: '디저트 와인은 매운 식사 요리와 겉돕니다', impact: -d, principle: '⑤ 매운맛' });
       }
+      const cut = (d, text, principle) => { total -= d; reasons.push({ text, impact: -d, principle }); };
+      if (bev.id === 'nebbiolo' && !nebbioloHome(food)) cut(NEB_CUT, '오래 숙성하는 묵직한 와인이라 편하게 먹는 음식에는 과합니다', '① 무게감과 강도');
+      // 소스가 단 식사 요리에 디저트용 단술: 소스의 단맛은 디저트의 단맛과 다르다
+      if (b.sweetness >= 3.5 && !isDessert(food) && !sweetFriend(food)) cut(SWEET_CUT, '디저트에 어울리는 단술이라 식사 요리와는 겉돕니다', '④ 당도');
+      // 날생선·생굴에 레드: 탄닌과 철분이 비린 맛을 키우기 쉽다
+      if (bev.category === '레드' && (food.protein === 'raw_fish' || has(food, 'raw_fish'))) cut(RAW_RED_CUT, '레드 와인은 날생선의 비린 맛을 키우기 쉽습니다', '③ 탄닌과 단백질·지방');
       const classic = classicOf(bev, food);
       if (classic && total < CLASSIC_TOP) total += (CLASSIC_TOP - total) * classic;
       reasons.sort((x, y) => Math.abs(y.impact) - Math.abs(x.impact));
-      if (classic) reasons.unshift({ text: '한국에서 흔히 함께 즐기는 조합입니다', impact: 10, principle: '즐겨 먹는 조합' });
-      // v385: 네비올로(바롤로급)는 탄닌·산도만으로 과대평가되므로 이탈리아·프랑스 요리(피자 제외)나 트러플·버섯이 아니면 감점.
-      //       그 자리를 대신 차지하는 기모토·야마하이 사케도 한식·일식이 아니면 감점
-      if (bev.id === 'nebbiolo' && !((['이탈리아식', '프랑스식'].includes(food.cuisine) && !has(food, 'pizza')) || has(food, 'truffle', 'mushroom'))) total -= 6;
-      if (bev.id === 'sake_kimoto' && !['일식', '한식'].includes(food.cuisine)) total -= 4;
+      if (classic) reasons.unshift({ text: OLD_PAIR.has(bev.id) ? '오래 사랑받아 온 조합입니다' : '한국에서 흔히 함께 즐기는 조합입니다', impact: 10, principle: '즐겨 먹는 조합' });
       // 원칙 합계(무난하면 70점)를 1~99 점으로 펼친다: 무난 70 → 72, 아주 잘 맞음 → 90점대, 부딪힘 → 50점 아래
-      const score = pyRound(total * 1.5 - 33) - (bev.id === 'makgeolli' && cheeseOrWestern(food) ? WESTERN_MAK : 0);
-      return { score: Math.max(1, Math.min(99, score)), raw: pyRound(total, 1), reasons: reasons.slice(0, MAX_REASONS), principles: parts, classic: !!classic };
+      const score = pyRound(total * 1.5 - 33) - (bev.id === 'makgeolli' && cheeseOrWestern(food) ? WESTERN_MAK : 0) - awayCut(bev, food);
+      return { score: Math.max(1, Math.min(99, score)), raw: pyRound(total, 1), reasons: reasons.slice(0, MAX_REASONS), principles: parts, classic: classic ? (OLD_PAIR.has(bev.id) ? 'old' : 'ko') : '' };
     }
 
     function parseFood(name) {
@@ -230,7 +251,8 @@
     function findFood(query) {
       const q = norm(query);
       if (!q) return null;
-      return data.foods.find((f) => norm(f.name_ko) === q)   // v385: 다른 음식의 별칭보다 이름이 똑같은 음식을 먼저
+      // v385: 이름이 똑같은 음식을 먼저 찾는다 (다른 음식의 별칭에 걸려 '간짜장'이 '짜장면'으로 가지 않게)
+      return data.foods.find((f) => norm(f.name_ko) === q)
         || data.foods.find((f) => names(f).includes(q))
         || data.foods.find((f) => names(f).some((n) => n.includes(q) || (n.length >= 3 && q.includes(n))))
         // 한 글자 오타 허용 ("유실슬" → 유산슬). 3자 이상일 때만.
@@ -281,16 +303,7 @@
         results.unshift(top);
         for (const r of results.slice(1, lead + 1)) r.score = Math.min(r.score, top.score);
       }
-      // v383: 소주·막걸리가 1등(동점 포함)이면 다른 술을 같은 점수로 앞에 두고 소주·막걸리는 두 번째에 보인다 (공동 1등)
-      const top = results[0]?.score;
-      const k = results.findIndex((r) => r.score === top && LOCAL.test(r.beverage.id));
-      const j = results.findIndex((r) => !capped(r.beverage) && !LOCAL.test(r.beverage.id));
-      // v385: 그 술의 실제 점수가 1등과 3점 안쪽일 때만 묶는다
-      if (k >= 0 && j >= 0 && results[j].score >= top - 3) {
-        const co = results[j], local = results[k];
-        co.score = top; co.coTop = local.coTop = true;
-        results.splice(0, results.length, co, local, ...results.filter((r) => r !== co && r !== local));
-      }
+      // v385: 다른 술을 1등 점수로 끌어올리던 공동 1등 규칙(v383)을 없앴다. 화면의 점수와 순서는 언제나 실제 점수다
       return { food, source: known ? 'db' : 'keyword', results };
     }
 
