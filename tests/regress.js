@@ -64,6 +64,19 @@ async function main() {
       await ctx.close();
     });
 
+    /* v392: 사케 일본 정가·시세 */
+    jobs.push(async () => {
+      const { ctx, page, errs } = await fresh(browser);
+      await page.goto(BASE + "#/item/b-aramasano6xtype/price"); await page.waitForSelector(".jp-price");
+      const jp = (await page.$eval(".jp-price", (x) => x.innerText)).replace(/\s+/g, " ");
+      await page.goto(BASE + "#/item/b-juyondaijunmaidaiginjo/price"); await page.waitForSelector(".price-card");
+      const no = await page.$eval(".price-card", (x) => x.innerText);
+      check("가격: 사케 일본 정가·시세 표시, 확인 못 한 등급 고정값은 숨김", jp.includes("¥3,280") && jp.includes("¥28,800~34,600") && no.includes("아래 링크") && !no.includes("현지에서는"), jp + " | " + no.replace(/\s+/g, " "));
+      const n = await page.evaluate(() => window.LIQUORS.filter((x) => x.price?.jp).length);
+      check("가격: 사케 확인가의 술 번호가 모두 있음", n === 45 && !errs.length, n + " " + errs.join());
+      await ctx.close();
+    });
+
     /* 2-2. 음식 → 실제 병 추천 · 가격 표시 · 공유 카드 · 공유 링크 */
     jobs.push(async () => {
       const init = `navigator.canShare = () => true; navigator.share = (d) => { window.__shared = { files: (d.files || []).map((f) => [f.type, f.size]), url: d.url }; return Promise.resolve(); };`;

@@ -4879,3 +4879,11 @@ Object.assign(window.I18N_X, {"ml": {"fr": {"페어링": "Accords", "술검색":
   U("최근 본 술을 모두 지울까요?", "最近見たお酒をすべて消去しますか?", "Clear all recently viewed drinks?", "Effacer toutes les boissons vues récemment ?", "Cancellare tutte le bevande viste di recente?", "要清除所有最近浏览的酒吗？");
   U("최근 검색한 음식을 모두 지울까요?", "最近検索した料理をすべて消去しますか?", "Clear all recently searched dishes?", "Effacer tous les plats recherchés récemment ?", "Cancellare tutti i piatti cercati di recente?", "要清除所有最近搜索的菜吗？");
 })();
+/* v392: 사케 일본 현지 정가·시세 */
+(() => { const X = window.I18N_X; const U = (ko, ja, en, fr, it, zh) => { X.ui.push([ko, ja, en]); X.ml.fr[ko] = fr; X.ml.it[ko] = it; X.ml.zh[ko] = zh; };
+  U("일본 정가", "日本の定価", "Japan list price", "Prix conseillé au Japon", "Prezzo di listino in Giappone", "日本定价");
+  U("일본 참고 정가", "日本の参考定価", "Japan reference list price", "Prix de référence au Japon", "Prezzo di riferimento in Giappone", "日本参考定价");
+  U("일본 시세", "日本の実勢価格", "Japan market price", "Prix du marché au Japon", "Prezzo di mercato in Giappone", "日本市场价");
+  U("2026년 12월 검색 기준", "2026年12月の検索時点", "As searched in December 2026", "Recherche de décembre 2026", "Ricerca di dicembre 2026", "2026年12月搜索结果");
+  U("일본 현지 시세는 아래 링크에서 확인하세요", "日本の実勢価格は下のリンクで確認してください", "Check the Japanese market price via the links below", "Consultez le prix au Japon via les liens ci-dessous", "Controlla il prezzo in Giappone ai link qui sotto", "请通过下方链接查看日本市场价");
+})();
