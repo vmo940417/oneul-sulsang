@@ -75,8 +75,11 @@ async function main() {
       await page.goto(BASE + "#/item/b-pappyvanwinklesfamilyreserve20year/price"); await page.waitForSelector(".mk-price");
       const pv = (await page.$eval("#view", (x) => x.innerText)).replace(/\s+/g, " ");
       check("가격: 시세가 국내 추정가보다 비싸면 현지 시세가 대표 가격", pv.includes("미국 현지에서 살 때") && pv.includes("$1,643~2,200") && !pv.includes("국내에서 살 때"), pv.slice(0, 300));
+      await page.goto(BASE + "#/item/drc/price"); await page.waitForSelector(".mk-price");
+      const dr = (await page.$eval("#view", (x) => x.innerText)).replace(/\s+/g, " ");
+      check("가격: 와인은 해외 시세를 대표 가격으로", dr.includes("해외 평균 판매가") && dr.includes("$22,933~23,761") && !dr.includes("국내에서 살 때"), dr.slice(0, 300));
       const n = await page.evaluate(() => window.LIQUORS.filter((x) => x.price?.mk).length);
-      check("가격: 확인가의 술 번호가 모두 있음", n === 92 && !errs.length, n + " " + errs.join());
+      check("가격: 확인가의 술 번호가 모두 있음", n === 132 && !errs.length, n + " " + errs.join());
       await ctx.close();
     });
 

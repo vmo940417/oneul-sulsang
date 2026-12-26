@@ -4886,6 +4886,8 @@ Object.assign(window.I18N_X, {"ml": {"fr": {"페어링": "Accords", "술검색":
   U("현지 시세", "現地の実勢価格", "Local market price", "Prix du marché local", "Prezzo di mercato locale", "当地市场价");
   U("시세는 판매 표시가와 낙찰가를 검색해 정리한 값이라 실제 거래가와 다를 수 있어요.", "実勢価格は販売表示価格と落札価格を検索してまとめた値で、実際の取引価格と異なることがあります。", "Market prices are compiled from listed and auction prices found online and may differ from actual sales.", "Les prix du marché proviennent d’annonces et d’enchères en ligne et peuvent différer des ventes réelles.", "I prezzi di mercato derivano da annunci e aste online e possono differire dalle vendite reali.", "市场价根据网上标价和拍卖成交价整理，可能与实际成交价不同。");
   U("실제 판매가는 위 사이트에서 확인하세요.", "実際の販売価格は上のサイトで確認してください。", "Check the sites above for actual prices.", "Consultez les sites ci-dessus pour les prix réels.", "Controlla i prezzi reali sui siti qui sopra.", "实际售价请在上方网站确认。");
+  U("해외 시세", "海外の実勢価格", "Global market price", "Prix du marché mondial", "Prezzo di mercato globale", "国际市场价");
+  U("해외 평균 판매가", "海外の平均販売価格", "Global average retail price", "Prix de vente moyen mondial", "Prezzo medio di vendita globale", "国际平均售价");
   U("시세", "実勢", "Market", "Marché", "Mercato", "市场价");
   U("정가", "定価", "List", "Conseillé", "Listino", "定价");
   U("2026년 12월 검색 기준", "2026年12月の検索時点", "As searched in December 2026", "Recherche de décembre 2026", "Ricerca di dicembre 2026", "2026年12月搜索结果");
