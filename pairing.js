@@ -717,7 +717,6 @@ function renderPair() {
       <div class="p-foods">${top.map((x) => `<a class="p-food" href="${href(x.f.name_ko)}"${x.f.name_ko === now ? ` aria-current="true"` : ""}>
         <span class="p-score ${scoreClass(x.score)}"><b>${x.score}</b>점</span>
         <span class="meta"><b>${esc(x.f.name_ko)}</b>${((w) => (w ? `<small>${w.impact >= 0 ? "✓" : "✗"} ${esc(w.text)}</small>` : ""))(topReason(x.reasons, x.score))}</span></a>`).join("")}</div>
-      <a class="btn ghost block" style="margin-top:10px;display:block;text-align:center;text-decoration:none" href="#/pair">다른 음식으로 찾아보기</a>
     </div>`;
   }
 

@@ -103,6 +103,8 @@ async function main() {
       check("추천: 가격대에서 고르면 같은 화면의 카드가 바뀜", st.hash.startsWith("#/pair") && st.main === row && st.on === row && st.rows === rowsBefore && st.top >= 0 && st.top < 400, JSON.stringify(st));
       await page.click(".pk-main"); await page.waitForSelector("[data-share-it]");
       check("상세: 음식을 고르고 온 술이면 '추천' 탭 유지", await page.$eval('#tabbar [data-tab="pair"]', (x) => x.classList.contains("active")));
+      await page.click('#dtabs [data-t="pairing"]'); await page.waitForSelector(".p-foods");
+      check("상세: 페어링 탭에 음식 먼저로 가는 버튼이 없음", await page.evaluate(() => !!document.querySelector(".p-foods") && !document.querySelector('#view a[href="#/pair"]')));
       await page.click('#dtabs [data-t="price"]'); await page.click("[data-share-it]"); await page.waitForSelector("#shareSheet [data-img]:not([disabled])");
       await page.click("#shareSheet [data-link]"); const url2 = await page.evaluate(() => window.__shared.url);
       check("공유: 가격대에서 고른 병도 음식과 함께 공유", url2.includes("/pair?f=") && url2.endsWith("&b=" + encodeURIComponent(row)), decodeURIComponent(url2.split("#")[1]));
