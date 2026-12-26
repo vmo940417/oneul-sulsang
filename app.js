@@ -1159,9 +1159,30 @@ function saveRecentQ(v) {
   const a = store.get(RQ_KEY, []).filter((x) => x !== v); a.unshift(v); store.set(RQ_KEY, a.slice(0, 10));
 }
 function histDay(ts) { if (!ts) return "이전"; const d = new Date(ts), n = new Date(); const diff = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return diff <= 0 ? "오늘" : diff === 1 ? "어제" : `${d.getMonth() + 1}월 ${d.getDate()}일`; }
+/* v389: 최근 목록에서 하나씩 지우기 — kind: food(검색한 음식) · item(본 술) · rq(검색어) */
+function histX(kind, key, html) { return `<div class="hx-row">${html}<button type="button" class="hx" data-hdel="${kind}" data-v="${esc(key)}" aria-label="${esc(key)} ${esc(t("지우기"))}">×</button></div>`; }
+const HKEY = { food: ["pairRecent", "pairRecentAt"], item: ["recent", "recentAt"], rq: ["rq"] };
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-hdel]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const kind = b.dataset.hdel, v = b.dataset.v, [list, atKey] = HKEY[kind];
+  const left = store.get(list, []).filter((x) => x !== v); store.set(list, left);
+  if (atKey) { const at = store.get(atKey, {}); delete at[v]; store.set(atKey, at); }
+  const row = b.closest(".hx-row"), prev = row.previousElementSibling, next = row.nextElementSibling, box = row.closest("section, .rq");
+  row.remove();
+  if (kind === "rq") { if (!left.length) box?.remove(); return; }
+  if (prev?.classList.contains("hist-day") && (!next || next.classList.contains("hist-day"))) prev.remove();
+  const names = kind === "item" ? left.map(findById).filter(Boolean).map(nameOf) : left;
+  document.querySelectorAll(kind === "food" ? "#pRecRow, #pRecTile" : "#recRow, .segtabs [data-k=recent]").forEach((tile) => {
+    const n = tile.querySelector(".d2-n") || tile.querySelector(":scope > span:not([class])"), s = tile.querySelector(".d2-rt small");
+    if (n) n.textContent = names.length;
+    if (s) s.textContent = names.slice(0, kind === "food" ? 3 : 2).join(" · ");
+  });
+  if (!names.length) { closeTip(); popTip(render); }
+}, true);
 function histGroups(items, at, row) {
   let last = "", html = "";
-  for (const it of items) { const g = histDay(at[it.id]); if (g !== last) { html += `<div class="hist-day">${esc(t(g))}</div>`; last = g; } html += row(it); }
+  for (const it of items) { const g = histDay(at[it.id]); if (g !== last) { html += `<div class="hist-day">${esc(t(g))}</div>`; last = g; } html += histX("item", it.id, row(it)); }
   return html;
 }
 // v283 시안: 라벨형 썸네일 — 같은 병 아이콘 대신 술 종류 색 라벨 + 이름 첫 글자
@@ -1176,7 +1197,7 @@ function drawHome2(out) {
   const due = CELLAR.dueSummary();
   const keys = Object.keys(CATS).filter((k) => DB.some((x) => x.cat === k));
   out.innerHTML = `
-    ${rq.length ? `<section class="d2-sec"><div class="d2-h">${t("최근 검색")}<button class="linkbtn" id="rqClear" type="button">${t("지우기")}</button></div><div class="d2-chips">${rq.map((q) => `<button type="button" data-rq="${esc(q)}">${esc(q)}</button>`).join("")}</div></section>` : ""}
+    ${rq.length ? `<section class="d2-sec"><div class="d2-h">${t("최근 검색")}<button class="linkbtn" id="rqClear" type="button">${t("지우기")}</button></div><div class="d2-chips">${rq.map((q) => histX("rq", q, `<button type="button" data-rq="${esc(q)}">${esc(q)}</button>`)).join("")}</div></section>` : ""}
     <section class="d2-sec"><button class="d2-row" id="cellarCta" type="button"><span class="d2-ic">${bottle("wine")}</span>
       <span class="d2-rt"><b>${t("내 셀러")}</b><small>${due.total}${t("병")}${due.ready ? ` · ${t("시음 적기")} ${due.ready}` : ""}${due.past ? ` · ${t("정점 지남")} ${due.past}` : ""}</small></span><em>›</em></button></section>
     ${recentAll.length ? `<section class="d2-sec"><button class="d2-row" id="recRow" type="button"><span class="d2-ic"><svg viewBox="0 0 24 24" class="d2-svg"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
@@ -1189,7 +1210,7 @@ function drawHome2(out) {
   out.querySelectorAll(".d2-cat").forEach((x) => (x.onclick = () => go("#/browse/" + x.dataset.cat)));
   $("#recRow")?.addEventListener("click", (e) => {   // v288: 최근 본 술은 말풍선
     const row = e.currentTarget; if (row.classList.contains("tip-open")) return closeTip();
-    const tp = openTip(row, (x) => { x.innerHTML = `<div class="gtip-h hist-h"><span>${t("최근 본 술")}</span><button type="button" class="linkbtn" data-clear>${t("모두 지우기")}</button></div><div class="hist-scroll">${histGroups(recentAll, store.get("recentAt", {}), itemRow)}</div>`; }, "wide");
+    const tp = openTip(row, (x) => { x.innerHTML = `<div class="gtip-h hist-h"><span>${t("최근 본 술")}</span><button type="button" class="linkbtn" data-clear>${t("모두 지우기")}</button></div><div class="hist-scroll">${histGroups(store.get("recent", []).map(findById).filter(Boolean), store.get("recentAt", {}), itemRow)}</div>`; }, "wide");
     bindItems(tp);
     tp.querySelector("[data-clear]").onclick = () => {   // v384: 최근 본 술 모두 지우기
       if (!confirm(t("최근 본 술을 모두 지울까요?"))) return;
@@ -1206,7 +1227,7 @@ function drawHome(out) {
   const recentAll = store.get("recent", []).map(findById).filter(Boolean);
   const rq = store.get(RQ_KEY, []);
   const due = CELLAR.dueSummary();
-  out.innerHTML = `${rq.length ? `<div class="rq"><div class="section-title">🔎 ${t("최근 검색")} <button class="linkbtn" id="rqClear" type="button">${t("지우기")}</button></div><div class="chips">${rq.map((q) => `<button class="chip" type="button" data-rq="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>` : ""}<div class="home-tiles">${`<button class="cellar-cta" id="cellarCta"><span class="glyph">${bottle("wine")}</span><b>🍷 ${t("내 셀러")} (${t("현재")} ${due.total}${t("병")})</b></button>`}
+  out.innerHTML = `${rq.length ? `<div class="rq"><div class="section-title">🔎 ${t("최근 검색")} <button class="linkbtn" id="rqClear" type="button">${t("지우기")}</button></div><div class="chips">${rq.map((q) => histX("rq", q, `<button class="chip" type="button" data-rq="${esc(q)}">${esc(q)}</button>`)).join("")}</div></div>` : ""}<div class="home-tiles">${`<button class="cellar-cta" id="cellarCta"><span class="glyph">${bottle("wine")}</span><b>🍷 ${t("내 셀러")} (${t("현재")} ${due.total}${t("병")})</b></button>`}
     ${segTabs("home", [{ k: "cats", label: `<span class="glyph">${bottle("wine")}</span><b>📚 ${t("술사전에서 찾기")} <em class="cnt">(${t("총")} ${DB.length.toLocaleString()}${t("종")})</em></b>` }, ...[{ k: "recent", label: `<span class="glyph">${bottle("whisky")}</span><b>🕘 ${t("최근 본 술")}</b><span>${recentAll.length}</span>` }]])}</div>
     <div data-pane-of="home" data-pane="cats">${catGrid()}</div>
     <div data-pane-of="home" data-pane="recent">${recentAll.length ? `<div class="hist-scroll">${histGroups(recentAll, store.get("recentAt", {}), itemRow)}</div>` : `<p class="hint" style="text-align:center">${t("아직 본 술이 없어요")}</p>`}</div>`;
@@ -2055,10 +2076,10 @@ function renderHowto() {
 
 /* ───────── 시작 ───────── */
 // 페어링 모듈(pairing.js)이 쓰는 공통 함수
-window.SulApp = { kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
+window.SulApp = { histX, kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v388";
+const APP_VERSION = "2026.12-v389";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;

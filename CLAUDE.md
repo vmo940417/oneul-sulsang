@@ -6,7 +6,7 @@
 - 저장소: `vmo940417/oneul-sulsang`, 브랜치 `main` (v380에서 `vmo940417/vmo`의 `liquor-app/`에서 옮김)
 - 푸시하면 GitHub Pages가 https://vmo940417.github.io/oneul-sulsang/ 에 배포
 - 배포 확인: `gh api "repos/vmo940417/oneul-sulsang/actions/runs?per_page=1"`
-- 앱 파일을 바꾸면 `sw.js`의 CACHE(`sulsang-v…`)와 `app.js`의 APP_VERSION 번호를 함께 올림 (현재 v388)
+- 앱 파일을 바꾸면 `sw.js`의 CACHE(`sulsang-v…`)와 `app.js`의 APP_VERSION 번호를 함께 올림 (현재 v389)
 - 새 스크립트·데이터 파일은 `index.html`과 `sw.js`의 SHELL 목록에 추가
 
 ## 검사 (저장소 루트에서 둘을 병렬 실행)

@@ -415,6 +415,25 @@ async function main() {
       await c.close();
     });
 
+    /* v389: 최근 목록에서 하나씩 지우기 */
+    jobs.push(async () => {
+      const c = await browser.newContext({ viewport: { width: 390, height: 844 } }); await c.addInitScript(AGE);
+      await c.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+      const p = await c.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+      const get = (k) => p.evaluate((k) => JSON.parse(localStorage.getItem("sulsajeon." + k)), k);
+      await p.goto(BASE + "#/pair"); await p.evaluate(() => { const now = Date.now(); localStorage.setItem("sulsajeon.pairRecent", JSON.stringify(["육포", "어향가지"])); localStorage.setItem("sulsajeon.pairRecentAt", JSON.stringify({ 육포: now, 어향가지: now - 864e5 })); localStorage.setItem("sulsajeon.recent", JSON.stringify(["talbot"])); localStorage.setItem("sulsajeon.rq", JSON.stringify(["샤또", "발베니"])); });
+      await p.reload(); await p.click("#pRecRow"); await p.click('[data-hdel="food"][data-v="육포"]');
+      const f = await p.evaluate(() => [document.querySelectorAll(".gtip .hist-row").length, document.querySelectorAll(".gtip .hist-day").length, document.querySelector("#pRecRow .d2-n").textContent, location.hash]);
+      check("최근 음식 하나 지우기", JSON.stringify(await get("pairRecent")) === '["어향가지"]' && f[0] === 1 && f[1] === 1 && f[2] === "1" && f[3] === "#/pair", JSON.stringify(f));
+      await p.click('[data-hdel="food"]'); await sleep(500);
+      check("최근 음식을 다 지우면 칸이 사라짐", !(await p.$("#pRecRow")) && !(await p.$(".gtip")) && !errs.length, errs.join());
+      await p.goto(BASE + "#/search"); await p.waitForSelector("[data-rq]"); await p.click('[data-hdel="rq"][data-v="샤또"]');
+      check("최근 검색어 하나 지우기", JSON.stringify(await get("rq")) === '["발베니"]' && (await p.$$("[data-rq]")).length === 1);
+      await p.click("#recRow"); await p.click('[data-hdel="item"]'); await sleep(500);
+      check("최근 본 술 하나 지우기", JSON.stringify(await get("recent")) === "[]" && !(await p.$("#recRow")) && !errs.length, errs.join());
+      await c.close();
+    });
+
     /* 13. 서비스 워커 — 설치 후 오프라인으로 열림 */
     jobs.push(async () => {
       const c3 = await browser.newContext(); await c3.addInitScript(AGE);

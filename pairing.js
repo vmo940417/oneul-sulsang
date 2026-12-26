@@ -396,9 +396,11 @@ function renderPair() {
     const chipFoods = food ? rec.filter((x) => x !== food) : (rec.length ? rec : SUGGEST);
     const at = A().store.get("pairRecentAt", {});
     const day = (ts) => { if (!ts) return "이전"; const d = new Date(ts), n = new Date(); const diff = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return diff <= 0 ? "오늘" : diff === 1 ? "어제" : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
-    let hist = "";
-    if (rec.length) { let last = ""; const cu = (n) => (DATA.foods.find((x) => x.name_ko === n) || {}).cuisine || ""; for (const f of chipFoods) { const g = day(at[f]); if (g !== last) { hist += `<div class="hist-day">${esc(t(g))}</div>`; last = g; } hist += `<button type="button" class="hist-row" data-f="${esc(f)}"><span>${esc(f)}</span><small>${esc(cu(f))}</small></button>`; } }
-    else hist = `<div class="chips" style="flex-wrap:wrap;overflow:visible">${chipFoods.map((f) => `<button class="chip" data-f="${esc(f)}">${esc(f)}</button>`).join("")}</div>`;
+    // v389: 목록을 열 때마다 새로 만든다 (하나씩 지운 것이 다시 보이지 않게)
+    const histHtml = () => { let hist = ""; const chipFoods = recent.get().filter((x) => x !== food);
+    if (chipFoods.length) { let last = ""; const cu = (n) => (DATA.foods.find((x) => x.name_ko === n) || {}).cuisine || ""; for (const f of chipFoods) { const g = day(at[f]); if (g !== last) { hist += `<div class="hist-day">${esc(t(g))}</div>`; last = g; } hist += A().histX("food", f, `<button type="button" class="hist-row" data-f="${esc(f)}"><span>${esc(f)}</span><small>${esc(cu(f))}</small></button>`); } }
+    return hist; };
+    const hist = rec.length ? histHtml() : `<div class="chips" style="flex-wrap:wrap;overflow:visible">${chipFoods.map((f) => `<button class="chip" data-f="${esc(f)}">${esc(f)}</button>`).join("")}</div>`;
     $("#pchips").innerHTML = !chipFoods.length || food ? "" : D2 ? (rec.length ? `
       <section class="d2-sec"><button class="d2-row" id="pRecRow" type="button"><span class="d2-ic">${D2_CLOCK}</span>
         <span class="d2-rt"><b>${t("최근 검색한 음식")}</b><small>${esc(chipFoods.slice(0, 3).join(" · "))}</small></span><span class="d2-n">${rec.length}</span><em>›</em></button></section>` : `
@@ -410,7 +412,7 @@ function renderPair() {
       ${hist}`;
     $("#pRecRow")?.addEventListener("click", (e) => {   // v288: 새 시안도 최근 검색한 음식은 말풍선
       const row = e.currentTarget; if (row.classList.contains("tip-open")) return A().closeTip();
-      const tp = A().openTip(row, (x) => { x.innerHTML = `<div class="gtip-h hist-h"><span>${esc(t("최근 검색한 음식"))}</span><button type="button" class="linkbtn" data-clear>${esc(t("모두 지우기"))}</button></div><div class="hist-scroll hist-foods">${hist}</div>`; }, "wide");
+      const tp = A().openTip(row, (x) => { x.innerHTML = `<div class="gtip-h hist-h"><span>${esc(t("최근 검색한 음식"))}</span><button type="button" class="linkbtn" data-clear>${esc(t("모두 지우기"))}</button></div><div class="hist-scroll hist-foods">${histHtml()}</div>`; }, "wide");
       tp.onclick = (ev) => {
         if (ev.target.closest("[data-clear]")) {   // v384: 최근 검색한 음식 모두 지우기
           if (!confirm(t("최근 검색한 음식을 모두 지울까요?"))) return;
