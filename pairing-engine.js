@@ -63,7 +63,7 @@
     if (bev.id === 'soju_diluted' && sushiOrSashimi(food)) return isKorean(food) ? 0.6 : 0;
     if (bev.id === 'soju_diluted') return isKorean(food) && SOJU_FOOD.test(n) ? (/곱창|막창|대창/.test(n) ? 0.97 : 0.93) : 0;
     if (bev.id === 'soju_distilled') return isKorean(food) && SOJU_FOOD.test(n) ? 0.6 : 0;
-    if (bev.id === 'beer_lager') return NOT_BEER.test(n) ? 0 : (isKorean(food) || food.cuisine === '안주·디저트') && BEER_KO.test(n) ? 0.88 : BEER_FAST.test(n) ? 0.7 : BEER_ETC.test(n) ? 0.5 : 0;
+    if (bev.id === 'beer_lager') return NOT_BEER.test(n) ? 0 : (isKorean(food) || food.cuisine === '안주·디저트') && BEER_KO.test(n) ? 0.88 : /타코야키/.test(n) ? 0.88 : BEER_FAST.test(n) ? 0.7 : BEER_ETC.test(n) ? 0.5 : 0;
     // v385: 중국 요리와 고량주(청향형), 양꼬치·버거·피자·카레와 라거, 생굴과 샤블리·샴페인·사케
     if (bev.id === 'baijiu_light') return food.cuisine === '중식' && BAIJIU_FOOD.test(n) ? (/짜장|탕수|꿔바로우|탕추위/.test(n) ? 0.85 : 0.65) : 0;
     if (bev.id === 'zinfandel') return food.cuisine === '양식' && has(food, 'bbq') ? 0.6 : 0;

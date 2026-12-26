@@ -375,8 +375,8 @@ async function main() {
         return out; });
       const aw = await p.evaluate(() => { const { engine: E, data: D } = window.Pairing, top = (n) => E.pair(n).results[0].beverage.id;
         return { bad: D.foods.filter((f) => (["중식", "일식", "아시아"].includes(f.cuisine) && /^(soju_|makgeolli)/.test(top(f.name_ko))) || (!["한식", "일식"].includes(f.cuisine) && top(f.name_ko) === "sake_kimoto")).map((f) => f.name_ko),
-          tops: ["콰트로 포르마지 피자", "간짜장", "뼈해장국", "막창구이", "양곱창구이", "삼겹살 구이"].map(top).join() }; });
-      check("추천(v387): 중식·일식·아시아에 소주·막걸리, 한식·일식 밖에 기모토가 1등이 아님", !aw.bad.length && aw.tops === "beer_lager,baijiu_light,soju_diluted,soju_diluted,soju_diluted,soju_diluted", JSON.stringify(aw));
+          tops: ["콰트로 포르마지 피자", "간짜장", "뼈해장국", "막창구이", "양곱창구이", "삼겹살 구이", "타코야키"].map(top).join() }; });
+      check("추천(v387): 중식·일식·아시아에 소주·막걸리, 한식·일식 밖에 기모토가 1등이 아님", !aw.bad.length && aw.tops === "beer_lager,baijiu_light,soju_diluted,soju_diluted,soju_diluted,soju_diluted,beer_lager", JSON.stringify(aw));
       check("추천: 이름이 똑같은 음식을 먼저 찾음", !q.name.length, q.name.slice(0, 5).join());
       check("추천: 1등 점수가 실제 점수이고 점수 순서대로 보임", !q.real.length && !q.order.length, [...q.real, ...q.order].slice(0, 5).join());
       check("추천: 초밥·회는 사케가 1등", !q.sushi.length, q.sushi.join());
