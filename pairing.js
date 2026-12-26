@@ -200,7 +200,16 @@
     }
     // 점수가 높은 술부터. 1등 점수의 병끼리는 날마다 순서를 바꾼다
     const best = list.filter((p) => p.r.score === top), rot = best.length ? (dayNo() * 7) % best.length : 0;
-    const order = [...best.slice(rot), ...best.slice(0, rot), ...list.filter((p) => p.r.score < top)];
+    let order = [...best.slice(rot), ...best.slice(0, rot), ...list.filter((p) => p.r.score < top)];
+    // v383: 공동 1등이면 앞에 세운 술의 병이 먼저, 소주·막걸리 병은 두 번째
+    if (rows[0].coTop && rows[1]?.coTop) {
+      const turns = (a) => (a.length ? [...a.slice((dayNo() * 7) % a.length), ...a.slice(0, (dayNo() * 7) % a.length)] : a);
+      const first = turns(best.filter((p) => p.r.beverage.id === rows[0].beverage.id)), second = turns(best.filter((p) => p.r.beverage.id === rows[1].beverage.id));
+      if (first.length && second.length) {
+        const two = [first[0], second[0]];
+        order = [...two, ...order.filter((p) => !two.includes(p))];
+      }
+    }
     const base = order[0] || null;
     let main = order.length ? order[turn % order.length] : null;
     if (fixed) {
@@ -426,7 +435,7 @@ function renderPair() {
     const res = engine.pair(food);
     drawCellar(res.food);
     const rows = res.results.filter((r) => filter === "all" || r.beverage.type === filter);
-    const coTop = !!(rows[0]?.coTop && rows[1]?.coTop);   // 막걸리 공동 1등 (둘 다 보일 때만)
+    const coTop = !!(rows[0]?.coTop && rows[1]?.coTop);   // 소주·막걸리 공동 1등 (둘 다 보일 때만)
     const foodName = res.food.name_ko, fixed = queryParam("b");
     let turn = 0, sel = fixed;   // sel = 가격대에서 고르거나 링크로 받은 병
     const open = A().store.get("pairFull", false);
@@ -436,7 +445,7 @@ function renderPair() {
       <div id="ppick"></div>
       <button type="button" class="btn ghost block" id="pfullBtn" aria-expanded="${open}"></button>
       <div id="pfull" class="${open ? "" : "hidden"}"><p class="hint">술의 스타일별 점수예요. 누르면 그 스타일의 술을 모두 볼 수 있어요.</p>
-        <div class="list">${rows.map((r, i) => { const co = coTop && i < 2; return styleRow(r, co ? 1 : i + 1, foodName, co); }).join("")}</div></div>`;
+        <div class="list">${rows.map((r, i) => { const co = coTop && (i < 2 || (r.coTop && r.score === rows[0].score)); return styleRow(r, co ? 1 : i + 1, foodName, co); }).join("")}</div></div>`;
     // 상세를 보고 '뒤로' 와도 지금 고른 병이 그대로 있게 주소에 남긴다
     const keep = () => {
       const id = $("#ppick .pk-main")?.dataset.id;
@@ -639,7 +648,7 @@ function renderPair() {
     if (!b) { setChrome("pair", null, true); view.innerHTML = `<div class="empty">스타일을 찾을 수 없습니다.</div>`; return; }
     const foodName = queryParam("f");
     const food = foodName ? engine.findFood(foodName) || engine.parseFood(foodName) : null;
-    const pr = food ? engine.scorePairing(b, food) : null;
+    const pr = food ? engine.pair(foodName).results.find((x) => x.beverage.id === id) : null;   // 추천 화면과 같은 점수
     const items = productsOf(id);
     setChrome("pair", esc(b.name_ko), true);
     const axes = AXES.filter(([k]) => (k === "tannin" ? b.type === "wine" : k === "oak" ? ["wine", "whisky", "brandy"].includes(b.type) : true));

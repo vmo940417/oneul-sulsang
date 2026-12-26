@@ -53,6 +53,10 @@
     return 0;
   }
   const CLASSIC_TOP = 85;
+  // v383: 치즈·양식에서는 막걸리 점수를 낮춘다
+  const WESTERN = ['양식', '이탈리아식', '프랑스식', '스페인식'], WESTERN_MAK = 12;
+  const LOCAL = /^(soju_diluted|soju_distilled|makgeolli)$/;
+  const cheeseOrWestern = (food) => WESTERN.includes(food.cuisine) || food.protein === 'cheese' || /치즈/.test(food.name_ko);
   const has = (food, ...tags) => tags.some((t) => food.tags.includes(t));
 
   function principles(tagLabels) {
@@ -192,7 +196,7 @@
       reasons.sort((x, y) => Math.abs(y.impact) - Math.abs(x.impact));
       if (classic) reasons.unshift({ text: '한국에서 흔히 함께 즐기는 조합입니다', impact: 10, principle: '즐겨 먹는 조합' });
       // 원칙 합계(무난하면 70점)를 1~99 점으로 펼친다: 무난 70 → 72, 아주 잘 맞음 → 90점대, 부딪힘 → 50점 아래
-      const score = pyRound(total * 1.5 - 33);
+      const score = pyRound(total * 1.5 - 33) - (bev.id === 'makgeolli' && cheeseOrWestern(food) ? WESTERN_MAK : 0);
       return { score: Math.max(1, Math.min(99, score)), raw: pyRound(total, 1), reasons: reasons.slice(0, MAX_REASONS), principles: parts, classic: !!classic };
     }
 
@@ -268,14 +272,14 @@
         results.unshift(top);
         for (const r of results.slice(1, lead + 1)) r.score = Math.min(r.score, top.score);
       }
-      // 막걸리가 1등이면 가급적 공동 1등: 바로 다음 술(1등 제한 대상 제외)이 5점 안이면 점수를 같게 맞추고 그 술을 위에 둔다
-      if (results[0] && results[0].beverage.id === 'makgeolli' && !results[0].classic) {
-        const j = results.findIndex((r, i) => i > 0 && !capped(r.beverage));
-        if (j > 0 && results[0].score - results[j].score <= 5) {
-          const [mk] = results.splice(0, 1), [co] = results.splice(j - 1, 1);
-          co.score = mk.score; co.coTop = mk.coTop = true;
-          results.unshift(co, mk);
-        }
+      // v383: 소주·막걸리가 1등(동점 포함)이면 다른 술을 같은 점수로 앞에 두고 소주·막걸리는 두 번째에 보인다 (공동 1등)
+      const top = results[0]?.score;
+      const k = results.findIndex((r) => r.score === top && LOCAL.test(r.beverage.id));
+      const j = results.findIndex((r) => !capped(r.beverage) && !LOCAL.test(r.beverage.id));
+      if (k >= 0 && j >= 0) {
+        const co = results[j], local = results[k];
+        co.score = top; co.coTop = local.coTop = true;
+        results.splice(0, results.length, co, local, ...results.filter((r) => r !== co && r !== local));
       }
       return { food, source: known ? 'db' : 'keyword', results };
     }
