@@ -75,6 +75,18 @@ async function main() {
       await page.click("[data-next]");
       const second = await page.$eval(".pk-main", (x) => x.dataset.id);
       check("추천: '다른 병 보기'로 바뀜", second !== first.id);
+      // v390: 1위→10위를 한 병씩, 다시 1위부터. 뒤로 와서 병이 고정된 상태에서도 다음 순위로
+      const cyc = await page.evaluate(() => {
+        const P = window.Pairing, rows = P.engine.pair("삼겹살").results, sid = () => P.styleOf(window.LIQUORS.find((x) => x.id === document.querySelector(".pk-main").dataset.id));
+        const has = rows.filter((r) => r.beverage.id !== "sake_koshu" && P.pickBottles([r]).main).slice(0, 10).map((r) => r.beverage.id), seen = [];
+        for (let i = 1; i < 21; i++) { seen.push(sid()); document.querySelector("[data-next]").click(); }
+        return { ok: has.length === 10 && seen.every((x, i) => x === has[(i + 1) % 10]), last: sid() === has[1], third: has[3], seen };
+      });
+      check("추천: '다른 병 보기'가 스타일 1위→10위를 한 병씩 돌고 다시 1위", cyc.ok && cyc.last, JSON.stringify(cyc));
+      await page.click("[data-next]"); await page.reload(); await page.waitForSelector(".pk-main"); await page.click("[data-next]");
+      const cont = await page.evaluate(() => window.Pairing.styleOf(window.LIQUORS.find((x) => x.id === document.querySelector(".pk-main").dataset.id)));
+      check("추천: 새로 고친 뒤에도 '다른 병 보기'는 보던 병의 다음 순위", cont === cyc.third, cont);
+      const shown = await page.$eval(".pk-main", (x) => x.dataset.id);
       await page.click("[data-share]"); await page.waitForSelector("#shareSheet [data-img]:not([disabled])");
       await page.click("#shareSheet [data-img]");
       const img = await page.evaluate(() => window.__shared);
@@ -82,7 +94,7 @@ async function main() {
       await page.click("#shareSheet [data-link]");
       const url = await page.evaluate(() => window.__shared.url);
       await page.goto(url); await page.reload(); await page.waitForSelector(".pk-main");
-      check("공유: 링크를 열면 같은 병이 나옴", (await page.$eval(".pk-main", (x) => x.dataset.id)) === second);
+      check("공유: 링크를 열면 같은 병이 나옴", (await page.$eval(".pk-main", (x) => x.dataset.id)) === shown);
       // 가격대 목록에서 다른 병을 골라도 음식과 함께 공유되고, 뒤로 오면 고르던 병이 그대로
       const row = await page.$eval(".pk-row", (x) => x.dataset.id);
       const rowsBefore = await page.$$eval(".pk-row", (L) => L.map((x) => x.dataset.id).join());

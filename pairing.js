@@ -190,19 +190,15 @@
     if (!able.length) return { main: null, bands: [], count: 0 };
     const top = able[0].score;
     const easy = (t, krw) => (t === "wine" || t === "sake" ? (krw >= 18000 && krw <= 90000 ? 1.2 : krw <= 160000 ? 0 : -4) : krw <= 150000 ? 1 : krw <= 300000 ? -1 : -4);
-    const lead = able.filter((r) => r.score >= top - 3).slice(0, 5).flatMap((r) =>
-      pickPool(r.beverage.id).slice(0, 30).map((p) => ({ ...p, r, s: p.q + easy(r.beverage.type, p.krw) }))).sort((a, b) => b.r.score - a.r.score || b.s - a.s);
-    const list = [], maker = new Set(), per = {};
-    for (const p of lead) {   // 같은 생산자·같은 스타일로만 채우지 않기
-      const m = makerOf(p.it), k = p.r.beverage.id;
-      if (maker.has(m) || (per[k] || 0) >= 4) continue;
-      maker.add(m); per[k] = (per[k] || 0) + 1; list.push(p); if (list.length >= 10) break;
-    }
-    // 점수가 높은 술부터. 1등 점수의 병끼리는 날마다 순서를 바꾼다
-    const best = list.filter((p) => p.r.score === top), rot = best.length ? (dayNo() * 7) % best.length : 0;
-    const order = [...best.slice(rot), ...best.slice(0, rot), ...list.filter((p) => p.r.score < top)];
-    const base = order[0] || null;
-    let main = order.length ? order[turn % order.length] : null;
+    // v390: '다른 병'은 스타일 순위 1위→10위를 한 병씩 보여 주고 다시 1위로. 한 바퀴 돌 때마다(날마다도) 같은 스타일의 다음 병을 보여 준다
+    const styles = able.slice(0, 10).map((r) => {
+      const seen = new Set();   // 같은 생산자로만 채우지 않기
+      return pickPool(r.beverage.id).slice(0, 30).map((p) => ({ ...p, r, s: p.q + easy(r.beverage.type, p.krw) })).sort((a, b) => b.s - a.s)
+        .filter((p) => { const m = makerOf(p.it); return !seen.has(m) && seen.add(m); }).slice(0, 4);
+    });
+    const bottle = (t) => { const c = styles[t % styles.length]; return c[(dayNo() + Math.floor(t / styles.length)) % c.length]; };
+    const base = bottle(0);
+    let main = bottle(turn);
     if (fixed) {
       const it = window.LIQUORS.find((x) => x.id === fixed), sid = it && styleOf(it), r = rows.find((x) => x.beverage.id === sid);
       if (r) main = { it, krw: A().krwOf(it), q: 0, r };
@@ -216,7 +212,9 @@
       if (c) { used.add(makerOf(c.it)); usedStyle.add(c.r.beverage.id); }
       return c;
     }).filter(Boolean);
-    return { main, bands, count: list.length, isBest: !!main && main.r.score === top };
+    // at = 지금 병의 스타일이 몇 번째인지(목록 밖이면 -1), more = '다른 병'으로 바꿀 병이 있는지
+    const at = styles.findIndex((c) => c[0].r.beverage.id === main.r.beverage.id);
+    return { main, bands, count: styles.length, at, more: styles.length > 1 || styles[0].length > 1, isBest: main.r.score === top };
   }
 
   /* ── 공통 조각 ───────────────── */
@@ -458,8 +456,8 @@ function renderPair() {
       A().bindItems(box, foodName);
       box.querySelector("[data-share]").onclick = () => share(p.main.it, foodName);
       box.querySelector("[data-next]")?.addEventListener("click", () => {
-        const now = p.main.it.id; sel = "";
-        for (let i = 0; i < p.count; i++) { turn++; if (pickBottles(rows, { turn }).main.it.id !== now) break; }
+        // 지금 보이는 병의 다음 순위로 (가격대에서 고른 병이나 링크로 받은 병이어도 그 스타일의 다음 순위)
+        sel = ""; turn = Math.floor(turn / p.count) * p.count + p.at + 1;
         drawPick(); keep();
       });
       // 가격대에서 병을 누르면 상세로 넘어가지 않고 위 카드가 그 병으로 바뀐다
@@ -536,7 +534,7 @@ function renderPair() {
         <span class="meta"><div class="pk-band">${esc(x.label)}</div><div class="name">${esc(nameOf(x.it))}</div>
           <div class="sub"><span>${esc(x.r.beverage.name_ko)}</span> · <span>궁합</span> ${x.r.score}</div></span>
         <div class="score est"><b>${esc(priceShort(x.it))}</b>${priceTag(x.it)}</div></button>`;
-    return `${cardHTML({ it: m.it, r: m.r, eb: p.isBest ? "오늘은 이 한 병" : "고른 술", id: m.it.id, next: p.count > 1 })}
+    return `${cardHTML({ it: m.it, r: m.r, eb: p.isBest ? "오늘은 이 한 병" : "고른 술", id: m.it.id, next: p.more })}
       ${p.bands.length ? `<div class="section-title">가격대로 고르기</div><div class="list">${p.bands.map(row).join("")}</div>` : ""}
       <p class="hint">‘오늘은 이 한 병’은 궁합 점수가 가장 높은 술 중에서 골라요. 점수는 술의 스타일로 계산해서, 같은 스타일의 병은 점수가 같아요.</p>`;
   }
