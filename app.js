@@ -643,14 +643,17 @@ if (history.state?._d == null) _hrep({ ...(history.state || {}), _d: 0 }, "", lo
 _hd = hdNow();
 /* v374: 휴대폰 '뒤로'를 이어서 네 번 누르면 앱이 꺼진다. 세 번까지는 직전 화면으로 가고, 세 번째에 도착한 화면을 기록 맨 앞 칸으로 옮겨
    다음 '뒤로'가 곧 앱 종료가 되게 한다 (웹에서는 앱을 직접 끌 수 없음). 화면을 누르거나 글을 쓰면 다시 센다.
-   앱이 스스로 되돌리는 history.back()(말풍선·시트 닫기, 화면 안 ← 단추)은 세지 않는다 */
+   앱이 스스로 되돌리는 history.back()(말풍선·시트 닫기, 화면 안 ← 단추)은 세지 않는다.
+   v397: 세 번째에 "한 번 더 누르면 앱이 종료돼요" 팝업을 띄운다 */
+const exitTip = () => toast("한 번 더 누르면 앱이 종료돼요");
 const BACK_EXIT = 4, _hback = history.back.bind(history);
 let backN = 0, selfBack = false, backJump = null, backSkip = "";
 history.back = () => { selfBack = true; _hback(); };
 for (const ev of ["click", "input"]) document.addEventListener(ev, () => { backN = 0; selfBack = false; }, true);
 function backCollapse() {
   const d = hdNow(), st = history.state || {};
-  if (backN < BACK_EXIT - 1 || !d || st.tip || sheetBack || backJump) return;   // 말풍선 빈 칸은 앱이 한 번 더 되돌린 뒤에 다시 불린다
+  if (backN < BACK_EXIT - 1 || st.tip || sheetBack || backJump) return;   // 말풍선 빈 칸은 앱이 한 번 더 되돌린 뒤에 다시 불린다
+  if (!d) { if (backN === BACK_EXIT - 1) exitTip(); return; }   // 이미 맨 앞 칸
   const { tip, sheet, ...keep } = st, j = backJump = { url: location.href, st: keep, mem: NAVMEM[navKey()] };
   setTimeout(() => { if (backJump === j) backJump = null; }, 1000);
   history.go(-d);
@@ -659,7 +662,7 @@ window.addEventListener("popstate", (e) => {
   const d = history.state?._d, j = backJump; backJump = null;
   if (j && d === 0) {                                      // 맨 앞 칸에 도착 — 보던 화면을 그대로 옮겨 적는다 (다시 그리지 않음)
     e.stopImmediatePropagation(); backSkip = location.href !== j.url ? j.url : "";
-    _hd = 0; _hrep({ ...j.st, _d: 0 }, "", j.url); if (j.mem) NAVMEM[navKey()] = j.mem; return;
+    _hd = 0; _hrep({ ...j.st, _d: 0 }, "", j.url); if (j.mem) NAVMEM[navKey()] = j.mem; exitTip(); return;
   }
   const self = selfBack; selfBack = false;
   if (d == null || d >= _hd) { backN = 0; return; }        // 새 화면으로 가거나 '앞으로'
@@ -2087,7 +2090,7 @@ function renderHowto() {
 window.SulApp = { histX, kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v396";
+const APP_VERSION = "2026.12-v397";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;

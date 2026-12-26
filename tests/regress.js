@@ -193,13 +193,18 @@ async function main() {
       const start = async () => { const p = await ctx.newPage(); await p.goto(BASE + "#/pair"); await p.waitForSelector("#pform"); await p.waitForTimeout(300);
         for (const h of ["#/search", "#/ranking/wine", "#/item/opus-one/overview", "#/style/nebbiolo", "#/howto", "#/settings", "#/item/sassicaia/overview"]) { await p.evaluate((h) => { const a = document.createElement("a"); a.href = h; document.body.append(a); a.click(); a.remove(); }, h); await p.waitForTimeout(250); } return p; };
       const back = async (p) => { await p.goBack().catch(() => {}); await p.waitForTimeout(450); return p.url() === "about:blank" ? "종료" : p.evaluate(() => location.hash); };
-      const p1 = await start(), b1 = []; for (let i = 0; i < 4; i++) { b1.push(await back(p1)); if (i === 2) b1.push(await p1.evaluate(() => (document.querySelector("#view").innerText.trim().length > 50 ? "그려짐" : "빈 화면"))); }
+      const tipOn = (p) => p.evaluate(() => { const t = document.querySelector("#toast"); return !t.classList.contains("hidden") && t.textContent.includes("한 번 더 누르면 앱이 종료돼요"); }), tips = [];
+      const p1 = await start(), b1 = []; for (let i = 0; i < 4; i++) { b1.push(await back(p1)); if (i === 2) b1.push(await p1.evaluate(() => (document.querySelector("#view").innerText.trim().length > 50 ? "그려짐" : "빈 화면"))); if (i === 1 || i === 2) tips.push(await tipOn(p1)); }
       check("뒤로: 네 번 누르면 앱이 꺼짐", b1.join() === "#/settings,#/howto,#/style/nebbiolo,그려짐,종료", b1.join(" → ")); await p1.close();
       const p2 = await start(), b2 = [await back(p2), await back(p2)]; await p2.evaluate(() => document.body.click()); b2.push(await back(p2), await back(p2), await back(p2), await back(p2));
       check("뒤로: 중간에 화면을 누르면 다시 셈", b2.join() === "#/settings,#/howto,#/style/nebbiolo,#/item/opus-one/overview,#/ranking/wine,종료", b2.join(" → ")); await p2.close();
       const p3 = await start(), b3 = []; for (let i = 0; i < 3; i++) b3.push(await back(p3)); await p3.evaluate(() => { const a = document.createElement("a"); a.href = "#/ranking/wine"; document.body.append(a); a.click(); a.remove(); }); await p3.waitForTimeout(300);
       b3.push(await p3.evaluate(() => location.hash), await back(p3), await p3.evaluate(() => !!document.querySelector("#rChips")), await back(p3));
       check("뒤로: 세 번 뒤에 다른 화면을 열어도 정상", b3.join() === "#/settings,#/howto,#/style/nebbiolo,#/ranking/wine,#/style/nebbiolo,false,종료", b3.join(" → ")); await p3.close();
+      const p4 = await ctx.newPage(); await p4.goto(BASE + "#/pair"); await p4.waitForSelector("#pform"); await p4.waitForTimeout(300);   // 세 화면만 열었을 때: 세 번째가 곧 첫 화면
+      for (const h of ["#/ranking/wine", "#/howto", "#/settings"]) { await p4.evaluate((h) => { const a = document.createElement("a"); a.href = h; document.body.append(a); a.click(); a.remove(); }, h); await p4.waitForTimeout(250); }
+      await back(p4); await back(p4); tips.push(await tipOn(p4)); await back(p4); tips.push(await tipOn(p4)); const last = await back(p4); await p4.close();
+      check("뒤로: 세 번째에만 종료 안내 팝업", tips.join() === "false,true,false,true" && last === "종료", tips.join() + " " + last);
       // 돌아온 자리
       await page.goto(BASE + "#/browse/wine"); await page.waitForSelector("#view .list .item"); await page.evaluate(() => scrollTo(0, 2400)); await sleep(300);
       await tap("#view .list .item[data-id]", 30); await page.goBack(); await sleep(800);
