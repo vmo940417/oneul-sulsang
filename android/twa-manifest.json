@@ -1,0 +1,39 @@
+{
+  "packageId": "io.github.vmo940417.oneulsulsang",
+  "host": "vmo940417.github.io",
+  "name": "오늘술상",
+  "launcherName": "오늘술상",
+  "startUrl": "/oneul-sulsang/index.html",
+  "fullScopeUrl": "https://vmo940417.github.io/oneul-sulsang/",
+  "webManifestUrl": "https://vmo940417.github.io/oneul-sulsang/manifest.webmanifest",
+  "iconUrl": "https://vmo940417.github.io/oneul-sulsang/icon-512.png",
+  "maskableIconUrl": "https://vmo940417.github.io/oneul-sulsang/icon-512.png",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#F7F2EA",
+  "themeColorDark": "#15110F",
+  "navigationColor": "#F7F2EA",
+  "navigationColorDark": "#15110F",
+  "navigationDividerColor": "#F7F2EA",
+  "navigationDividerColorDark": "#15110F",
+  "backgroundColor": "#160D05",
+  "splashScreenFadeOutDuration": 300,
+  "enableNotifications": false,
+  "enableSiteSettingsShortcut": true,
+  "fallbackType": "customtabs",
+  "minSdkVersion": 24,
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "generatorApp": "bubblewrap-core",
+  "signingKey": { "path": "./upload.jks", "alias": "upload" },
+  "shareTarget": {
+    "action": "https://vmo940417.github.io/oneul-sulsang/index.html",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  },
+  "shortcuts": [
+    { "name": "최근 본 음식", "shortName": "최근 본 음식", "url": "https://vmo940417.github.io/oneul-sulsang/index.html#/pair?recent=1", "chosenIconUrl": "https://vmo940417.github.io/oneul-sulsang/sc-pair.png" },
+    { "name": "최근 본 술", "shortName": "최근 본 술", "url": "https://vmo940417.github.io/oneul-sulsang/index.html#/search?recent=1", "chosenIconUrl": "https://vmo940417.github.io/oneul-sulsang/sc-search.png" }
+  ]
+}
