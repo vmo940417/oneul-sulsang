@@ -1,4 +1,4 @@
-/* 고급·인기 술의 현지 정가·시세. 2026-12-26 웹 검색으로 확인한 값만 싣는다 (v392 사케, v393 위스키).
+/* 고급·인기 술의 현지 정가·시세. 2026-12-26 웹 검색으로 확인한 값만 싣는다 (v392 사케, v393 위스키, v394 와인, v395 중국술·코냑).
  *  [id, 정가, 시세 하한, 시세 상한, 참고정가(1=비공식·과거 연도)] (와인은 [id, 하한, 상한]) — 확인 못 한 칸은 0. 지어내지 않는다. 買取(매입가)는 시세로 쓰지 않는다.
  *  사케(엔, 720ml): dassai.com 가격개정(2026-04), 朝日酒造 온라인숍(2026-03), 若松屋·地酒のカクイ(八海山), 그 밖은 판매점·価格.com·낙찰가.
  *  위스키: 산토리·닛카는 2026년 4월 개정 정가(세금 포함)와 판매점·경매가(엔, 700ml), 버번은 bourbonbenchmark·vinovest·thebourbonculture(달러, 750ml),
@@ -56,12 +56,27 @@
     ["b-louisroederercristal", 285], ["dom-perignon", 250, 300], ["krug-gc", 283, 296], ["b-salonlemesnilblancdeblancs", 500],
     ["grange", 617], ["vega-sicilia-unico", 627],
   ];
+  // 중국술: 중국 현지 소매가(위안, 500ml). 2026년 12월 酒价内参·今日酒价 등, 생초(띠) 마오타이는 12-15 낱병 시세. 정가는 i茅台 판매가
+  const BAIJIU = [
+    ["moutai-feitian", 1639, 1753], ["b-moutai1935", 738, 679], ["b-kweichowmoutaijingpin", 0, 2384], ["b-moutaiprince", 218, 175, 200],
+    ["b-kweichowmoutaizodiacyearofthehorse", 1899, 1830], ["b-kweichowmoutaizodiacyearofthesnake", 2499, 2000], ["b-kweichowmoutaizodiacyearofthedragon", 2499, 2020],
+    ["b-kweichowmoutaizodiacyearoftherabbit", 2499, 1800], ["b-kweichowmoutaizodiacyearofthetiger", 2499, 1900],
+    ["wuliangye", 0, 778, 785], ["b-wuliangyepuwu8thgeneration500ml", 0, 778, 785], ["guojiao-1573", 0, 864, 871],
+    ["b-langjiuqinghualang20", 0, 675], ["b-fenjiuqinghua20", 0, 376], ["b-qinghuafenjiu20", 0, 376], ["b-junpinxijiu", 0, 621],
+    ["jiannanchun", 0, 403], ["b-jiannanchuncrystal", 0, 403], ["b-shuijingfangzhenniangno8", 0, 200, 280], ["b-shuijingfangjingtai", 0, 345, 470],
+  ];
+  // 코냑: 해외 판매가(달러, 700~750ml). Wine-Searcher 평균과 판매점 검색값
+  const COGNAC = [
+    ["louis-xiii", 3500, 4500], ["b-hennessyrichard", 5000], ["hennessy-paradis", 1499], ["hennessy-xo", 224, 230], ["remy-xo", 258],
+    ["martell-xo", 305], ["martell-cordon-bleu", 201], ["hennessy-vsop", 60, 85], ["hennessy-vs", 40, 48], ["remy-vsop", 47, 50],
+    ["remy-1738", 57, 60], ["b-martellblueswift", 50, 60], ["b-martellblueswiftvsop", 50, 60],
+  ];
   const all = window.LIQUORS || [], byId = new Map(all.map((x) => [x.id, x])), FX = window.FX_REF || {};
   // 같은 술이 두 번 실린 항목은 국내 추정가를 앞 항목에 맞춘다 (셀러 기록이 걸려 있을 수 있어 항목은 지우지 않는다)
   for (const [dup, main] of [["b-yamazaki18yearold", "b-theyamazaki18yearold"], ["b-hakushu18yearold", "b-thehakushu18yearold"]]) {
     const a = byId.get(dup)?.price, b = byId.get(main)?.price; if (a && b) a.krw = b.krw;
   }
-  const rowsAll = [["JPY", SAKE], ...Object.entries(WHISKY), ["USD", WINE.map(([id, lo, hi = 0]) => [id, 0, lo, hi, 0]), 1]];
+  const rowsAll = [["JPY", SAKE], ...Object.entries(WHISKY), ["CNY", BAIJIU], ["USD", [...WINE, ...COGNAC].map(([id, lo, hi = 0]) => [id, 0, lo, hi, 0]), 1]];
   for (const [cur, rows, global = 0] of rowsAll) for (const [id, t, lo = 0, hi = 0, ref = 0] of rows) {
     const p = byId.get(id)?.price; if (!p) continue;
     p.mk = { t, lo, hi, ref, g: global };

@@ -78,8 +78,11 @@ async function main() {
       await page.goto(BASE + "#/item/drc/price"); await page.waitForSelector(".mk-price");
       const dr = (await page.$eval("#view", (x) => x.innerText)).replace(/\s+/g, " ");
       check("가격: 와인은 해외 시세를 대표 가격으로", dr.includes("해외 평균 판매가") && dr.includes("$22,933~23,761") && !dr.includes("국내에서 살 때"), dr.slice(0, 300));
+      await page.goto(BASE + "#/item/moutai-feitian/price"); await page.waitForSelector(".mk-price");
+      const mt = (await page.$eval("#view", (x) => x.innerText)).replace(/\s+/g, " ");
+      check("가격: 중국술은 현지 시세를 500ml로", mt.includes("중국 현지에서 살 때 · 500ml") && mt.includes("CN¥1,753") && !mt.includes("국내에서 살 때"), mt.slice(0, 300));
       const n = await page.evaluate(() => window.LIQUORS.filter((x) => x.price?.mk).length);
-      check("가격: 확인가의 술 번호가 모두 있음", n === 132 && !errs.length, n + " " + errs.join());
+      check("가격: 확인가의 술 번호가 모두 있음", n === 165 && !errs.length, n + " " + errs.join());
       await ctx.close();
     });
 

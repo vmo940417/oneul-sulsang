@@ -1463,7 +1463,7 @@ function buyPanel(it) {
 }
 // v392: 확인한 현지 정가·시세 (market-price.js)
 function mkPrice(j, cur) {
-  const yen = (a, b) => `${{ JPY: "¥", USD: "$", GBP: "£" }[cur]}${a.toLocaleString("en-US")}${b ? `~${b.toLocaleString("en-US")}` : ""}`;
+  const yen = (a, b) => `${{ JPY: "¥", USD: "$", GBP: "£", CNY: "CN¥" }[cur]}${a.toLocaleString("en-US")}${b ? `~${b.toLocaleString("en-US")}` : ""}`;
   const won = (v) => (KR && fxRate(cur) ? ` (${esc(krwBand(v / fxRate(cur) * (fxRate("KRW") || 1400)))})` : "");
   return `<div class="price-sub mk-price">${j.t ? `<div><span>${j.ref ? "현지 참고 정가" : "현지 정가"}</span> <b>${yen(j.t)}</b>${won(j.t)}</div>` : ""}
     ${j.lo ? `<div><span>${j.g ? "해외 시세" : "현지 시세"}</span> <b>${yen(j.lo, j.hi)}</b>${won(j.hi ? (j.lo + j.hi) / 2 : j.lo)}</div>` : ""}
@@ -1474,7 +1474,7 @@ function panePrice(it) {
   return `<div class="panel">
       ${usd ? `<h3>참고 가격 <span class="est-tag">${p.mk && !(KR && p.krw) ? (p.mk.lo ? "시세" : "정가") : "추정"}</span></h3>
       <div class="price-card"><div class="price-big">${esc(priceLong(it))}</div>
-        <div class="price-sub">${KR && p.krw ? "국내에서 살 때" : p.mk?.g ? "해외 평균 판매가" : (KR ? esc(it.country || "") + " " : "") + "현지에서 살 때"} · ${it.cat === "sake" ? "720ml" : it.cat === "beer" || it.cat === "soju" || it.cat === "makgeolli" ? "1병" : p.mk && it.cat === "whisky" && p.cur !== "USD" ? "700ml" : "750ml"} 기준</div>
+        <div class="price-sub">${KR && p.krw ? "국내에서 살 때" : p.mk?.g ? "해외 평균 판매가" : (KR ? esc(it.country || "") + " " : "") + "현지에서 살 때"} · ${it.cat === "sake" ? "720ml" : it.cat === "beer" || it.cat === "soju" || it.cat === "makgeolli" ? "1병" : p.mk && it.cat === "baijiu" ? "500ml" : p.mk && it.cat === "whisky" && p.cur !== "USD" ? "700ml" : "750ml"} 기준</div>
         ${p.mk ? mkPrice(p.mk, p.cur) : p.noJp ? `<div class="price-sub">일본 현지 시세는 아래 링크에서 확인하세요</div>` : KR && p.krw && p.cur !== "KRW" ? `<div class="price-sub">${esc(it.country || "")} 현지에서는 ${esc(krwBand(usd * (fxRate("KRW") || 1400)))}</div>` : ""}</div>` : ""}
       <h3>최신 시세 확인</h3>
       <div class="linkbtns">${priceLinks(it).map(([n, url]) => `<a href="${safeUrl(url)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div>
@@ -2087,7 +2087,7 @@ function renderHowto() {
 window.SulApp = { histX, kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v394";
+const APP_VERSION = "2026.12-v395";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;
