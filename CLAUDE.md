@@ -6,7 +6,7 @@
 - 저장소: `vmo940417/oneul-sulsang`, 브랜치 `main` (v380에서 `vmo940417/vmo`의 `liquor-app/`에서 옮김)
 - 푸시하면 GitHub Pages가 https://vmo940417.github.io/oneul-sulsang/ 에 배포
 - 배포 확인: `gh api "repos/vmo940417/oneul-sulsang/actions/runs?per_page=1"`
-- 앱 파일을 바꾸면 `sw.js`의 CACHE(`sulsang-v…`)와 `app.js`의 APP_VERSION 번호를 함께 올림 (현재 v381)
+- 앱 파일을 바꾸면 `sw.js`의 CACHE(`sulsang-v…`)와 `app.js`의 APP_VERSION 번호를 함께 올림 (현재 v382)
 - 새 스크립트·데이터 파일은 `index.html`과 `sw.js`의 SHELL 목록에 추가
 
 ## 검사 (저장소 루트에서 둘을 병렬 실행)
@@ -19,6 +19,8 @@
 - 번역(`i18n-dict.js`)은 텍스트 노드가 정확히 일치할 때 적용. 5개 언어(ja, en, fr, it, zh)
 - `taste.js`: 일반적인 맛 자료. 확실하지 않으면 표시하지 않음
 - 탭 이름: 음식 먼저 · 술 먼저 · 내 셀러
+
+- 추천(v382): 한국에서 흔히 함께 즐기는 조합의 가산점은 `pairing-engine.js`의 `classicOf`. 대표 술은 `pickBottles`가 가장 높은 점수에서만 고름. 맥주 스타일 5종은 `pairing-data.js`의 `beer_*`
 
 ## 규칙
 - 평점이나 테이스팅 노트를 지어내지 않음. 매체 점수(Vivino·Parker 등) 근사치는 v377에서 모두 삭제, 다시 넣지 않음

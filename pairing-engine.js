@@ -31,11 +31,28 @@
   ];
   const NEUTRAL = 0.7;
   const clamp01 = (x) => Math.max(0, Math.min(1, x));
-  const BUBBLY = new Set(['champagne', 'sake_sparkling', 'japanese_highball', 'makgeolli', 'moscato_dasti']);
+  const BUBBLY = new Set(['champagne', 'sake_sparkling', 'japanese_highball', 'makgeolli', 'moscato_dasti', 'beer_lager', 'beer_wheat', 'beer_ale', 'beer_ipa', 'beer_stout']);
   const EARTHY = new Set(['pinot_noir', 'sake_junmai', 'sake_kimoto', 'sake_koshu', 'nebbiolo', 'gamay']);
-  const SMOKY = new Set(['whisky_islay_peated', 'syrah', 'bourbon', 'zinfandel', 'malbec']);
-  const SPICY_AROMA = new Set(['gewurztraminer', 'syrah', 'zinfandel', 'riesling_offdry', 'baijiu_sauce', 'baijiu_strong']);
-  const DARK_SWEET = new Set(['port', 'whisky_sherry_cask', 'cognac_xo', 'cognac_vsop', 'bourbon', 'sake_koshu', 'bokbunja']);
+  const SMOKY = new Set(['whisky_islay_peated', 'syrah', 'bourbon', 'zinfandel', 'malbec', 'beer_stout']);
+  const SPICY_AROMA = new Set(['gewurztraminer', 'syrah', 'zinfandel', 'riesling_offdry', 'baijiu_sauce', 'baijiu_strong', 'beer_ipa']);
+  const DARK_SWEET = new Set(['port', 'whisky_sherry_cask', 'cognac_xo', 'cognac_vsop', 'bourbon', 'sake_koshu', 'bokbunja', 'beer_stout']);
+  /* v382: 한국에서 흔히 함께 즐기는 조합 (삼겹살+소주, 치킨+맥주, 전+막걸리 등)
+     맛의 원칙만으로는 담기지 않는 '늘 같이 먹는 조합'이라 7원칙 합계에 가산점을 준다. 화면에도 이유로 밝힌다. */
+  const SOJU_FOOD = /삼겹|목살|항정|갈매기살|돼지갈비 \(|곱창|막창|대창|족발|보쌈|수육|편육|머리고기|닭발|닭똥집|오돌뼈|두루치기|제육볶음|감자탕|순대국|순대볶음|김치찌개|부대찌개|매운탕|해물탕|알탕|조개탕|꽃게탕|대구탕|어묵탕|어묵전골|해물전골|낙지전골|닭볶음탕|골뱅이|아구찜|아귀찜|해물찜|꼼장어|곰장어|쭈꾸미|주꾸미|낙곱새|불낙|오징어볶음|낙지볶음|산낙지|광어회|물회|과메기|조개구이|뼈해장국/;
+  const BEER_KO = /치킨|통닭|닭강정|파닭|골뱅이|노가리|먹태|쥐포|한치구이|마른오징어|감자튀김|감자칩|어니언링|치즈스틱|소시지 구이|나초|프레첼|땅콩|팝콘|떡볶이/;   // 한식·안주
+  const BEER_ETC = /피자|버거|핫도그|버팔로|치킨 텐더|피시 ?앤 ?칩스|감자튀김|가라아게|군만두|교자|꼬치|소시지|삼겹살 구이|마라/;   // 그 밖에 흔히 곁들이는 음식
+  const NOT_BEER = /샐러드|수프|스튜|덮밥|파스타/;
+  const MAK_FOOD = /파전|빈대떡|두부김치|도토리묵|홍어|보쌈|김치전/;
+  const isKorean = (food) => food.cuisine === '한식' || !food.cuisine;
+  function classicOf(bev, food) {
+    const n = food.name_ko;
+    if (bev.id === 'soju_diluted') return isKorean(food) && SOJU_FOOD.test(n) ? 0.93 : 0;
+    if (bev.id === 'soju_distilled') return isKorean(food) && SOJU_FOOD.test(n) ? 0.6 : 0;
+    if (bev.id === 'beer_lager') return NOT_BEER.test(n) ? 0 : (isKorean(food) || food.cuisine === '안주·디저트') && BEER_KO.test(n) ? 0.88 : BEER_ETC.test(n) ? 0.5 : 0;
+    if (bev.id === 'makgeolli') return isKorean(food) && (has(food, 'jeon') || MAK_FOOD.test(n)) ? 0.7 : 0;
+    return 0;
+  }
+  const CLASSIC_TOP = 85;
   const has = (food, ...tags) => tags.some((t) => food.tags.includes(t));
 
   function principles(tagLabels) {
@@ -98,7 +115,7 @@
         return null;
       },
       // ⑤ 높은 알코올과 강한 탄닌은 매운 자극을 키운다 — 낮은 도수 + 약간의 당도
-      spice(b, f) {
+      spice(b, f, food, bev) {
         if (f.spice < 2) return null;
         // 당도는 '약간'(오프드라이 1.5~3)이 가장 좋고, 디저트급(3.5 초과)으로 달면 오히려 겉돈다
         const sw = b.sweetness <= 3 ? b.sweetness - 1 : 2 - (b.sweetness - 3) * 1.5;
@@ -107,7 +124,8 @@
         const fresh = b.alcohol <= 2 && b.acidity >= 3.5 ? 0.04 * f.spice : 0;
         const alcohol = -Math.max(0, b.alcohol - 3) * f.spice * 0.05;
         const tannin = -Math.max(0, b.tannin - 2) * f.spice * 0.03;
-        const v = clamp01(0.6 + sweet + alcohol + tannin + fresh);
+        const roast = bev.id === 'beer_stout' ? -0.06 * f.spice : 0;   // 볶은 맥아의 쓴맛은 매운맛을 식혀 주지 못한다
+        const v = clamp01(0.6 + sweet + alcohol + tannin + fresh + roast);
         if (v >= 0.75) return [v, '약간의 당도와 낮은 도수가 매운 자극을 진정시킵니다'];
         if (alcohol <= tannin && alcohol < -0.1) return [v, '높은 알코올의 열감이 매운 자극을 키웁니다'];
         if (tannin < -0.1) return [v, '강한 탄닌이 매운맛과 만나 거칠어집니다'];
@@ -169,10 +187,13 @@
       if (f.spice >= 2.5 && f.sweet < 3.5 && food.protein !== 'dessert' && b.sweetness >= 4 && /스위트|주정강화/.test(bev.category || '')) {
         const d = (f.spice - 1.5) * 3; total -= d; reasons.push({ text: '디저트 와인은 매운 식사 요리와 겉돕니다', impact: -d, principle: '⑤ 매운맛' });
       }
+      const classic = classicOf(bev, food);
+      if (classic && total < CLASSIC_TOP) total += (CLASSIC_TOP - total) * classic;
       reasons.sort((x, y) => Math.abs(y.impact) - Math.abs(x.impact));
+      if (classic) reasons.unshift({ text: '한국에서 흔히 함께 즐기는 조합입니다', impact: 10, principle: '즐겨 먹는 조합' });
       // 원칙 합계(무난하면 70점)를 1~99 점으로 펼친다: 무난 70 → 72, 아주 잘 맞음 → 90점대, 부딪힘 → 50점 아래
       const score = pyRound(total * 1.5 - 33);
-      return { score: Math.max(1, Math.min(99, score)), raw: pyRound(total, 1), reasons: reasons.slice(0, MAX_REASONS), principles: parts };
+      return { score: Math.max(1, Math.min(99, score)), raw: pyRound(total, 1), reasons: reasons.slice(0, MAX_REASONS), principles: parts, classic: !!classic };
     }
 
     function parseFood(name) {
@@ -248,7 +269,7 @@
         for (const r of results.slice(1, lead + 1)) r.score = Math.min(r.score, top.score);
       }
       // 막걸리가 1등이면 가급적 공동 1등: 바로 다음 술(1등 제한 대상 제외)이 5점 안이면 점수를 같게 맞추고 그 술을 위에 둔다
-      if (results[0] && results[0].beverage.id === 'makgeolli') {
+      if (results[0] && results[0].beverage.id === 'makgeolli' && !results[0].classic) {
         const j = results.findIndex((r, i) => i > 0 && !capped(r.beverage));
         if (j > 0 && results[0].score - results[j].score <= 5) {
           const [mk] = results.splice(0, 1), [co] = results.splice(j - 1, 1);

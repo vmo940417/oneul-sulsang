@@ -823,7 +823,8 @@ const nameOf = (it) => (LANG === "ja" ? it.ja || it.en || it.ko : LANG === "zh" 
 const altNames = (it) => [...new Set((LANG === "ko" ? [it.ko, it.en, it.ja || it.zh] : LANG === "ja" ? [it.en, it.ja] : []).filter((x) => x && x !== nameOf(it)))].join(" · ");
 function itemRow(it, opt = {}) {
   const c = CATS[it.cat] || CATS.other;
-  const sub2 = [c.ko, it.country, it.style, it.abv].filter((x) => !EMPTY(x)).join(" · ");
+  const v = window.AutoInfo?.(it) || it;   // 외국어 화면: 번역한 나라·스타일
+  const sub2 = [c.ko, v.country, v.style, it.abv].filter((x) => !EMPTY(x)).join(" · ");
   return `<button class="item" data-id="${esc(it.id)}">
     <span class="dot cat-${esc(it.cat)}">${bottle(it.cat)}${labelThumb(it)}</span>
     <span class="meta"><div class="name">${esc(nameOf(it))}${it.user || it.edited ? ' <small class="mine">내 정보</small>' : ""}</div>
@@ -1759,14 +1760,15 @@ async function loadPhoto(it) {
   const fig = $("#photo"); if (!fig) return;
   const key = "img2." + it.id;
   let ph = store.get(key);
-  if (ph === undefined || (ph && ph.at && Date.now() - ph.at > 30 * 864e5)) {
+  // v382: 인터넷이 끊겼을 때 못 찾은 것은 '사진 없음'으로 남기지 않는다. 없던 사진도 30일 뒤 다시 찾아본다
+  if (!ph || (ph.at && Date.now() - ph.at > 30 * 864e5)) {
     fig.classList.remove("hidden"); fig.classList.add("loading-photo");
     ph = await findPhoto(it).catch(() => null);
-    store.set(key, ph ? { ...ph, at: Date.now() } : null);
+    if (ph || navigator.onLine) store.set(key, { ...ph, at: Date.now() });
   }
   if ($("#photo") !== fig) return;
   fig.classList.remove("loading-photo");
-  if (!ph) { fig.classList.add("hidden"); return; }
+  if (!ph?.src) { fig.classList.add("hidden"); return; }
   const img = fig.querySelector("img");
   img.onerror = () => { fig.classList.add("hidden"); store.del(key); };
   img.src = ph.src;
@@ -1798,7 +1800,7 @@ function openEditor(it) {
   el.querySelector(".sheet-bg").onclick = close;
   el.querySelector("#cancelEdit").onclick = close;
   el.querySelector("#resetEdit")?.addEventListener("click", () => {
-    if (it.user) { const u = store.get("useritems", {}); delete u[it.id]; store.set("useritems", u); }
+    if (it.user) { CELLAR.keepNames(it); const u = store.get("useritems", {}); delete u[it.id]; store.set("useritems", u); }
     const e = store.get("edits", {}); delete e[it.id]; store.set("edits", e);
     toast("수정 내용을 지웠어요"); location.hash = "#/search"; location.reload();
   });
@@ -2000,7 +2002,7 @@ function renderSettings() {
   $("#bkFile").onchange = (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) CELLAR.importAll(f); };
   $("#clear").onclick = () => { store.del("recent"); store.del("recentAt"); toast("최근 본 기록을 지웠습니다"); };
   $("#clearCache").onclick = () => { Object.keys(localStorage).filter((k) => /^sulsajeon\.(web2?|img)\./.test(k)).forEach((k) => localStorage.removeItem(k)); toast("캐시를 지웠습니다"); };
-  $("#clearMine").onclick = () => { if (!confirm("직접 수정·저장한 정보를 모두 지울까요?")) return; store.del("edits"); store.del("useritems"); location.reload(); };
+  $("#clearMine").onclick = () => { if (!confirm(t("직접 수정·저장한 정보를 모두 지울까요?"))) return; Object.values(store.get("useritems", {})).forEach(CELLAR.keepNames); store.del("edits"); store.del("useritems"); location.reload(); };
   settingsTips(reopen);
 }
 
@@ -2052,7 +2054,7 @@ function renderHowto() {
 window.SulApp = { kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v381";
+const APP_VERSION = "2026.12-v382";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;

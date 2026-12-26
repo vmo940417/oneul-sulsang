@@ -99,6 +99,7 @@
         <p>좋은 페어링은 술과 음식이 <b>서로의 장점을 살리고 단점을 보완</b>하도록 조합하는 것이다. 술의 산도·당도·탄닌·알코올·바디감·향과 음식의 지방·염도·산미·단맛·매운맛·감칠맛이 어떻게 상호작용하는지 이해하면 훨씬 쉽게 선택할 수 있다.</p>
         <p class="g-goal">🎯 술을 마셨을 때 음식이 더 맛있어지고, 음식을 먹었을 때 술이 더 맛있어지는 것.</p></div>
       ${fold("1. 페어링 7가지 핵심 원칙", `<p class="hint" style="margin-top:0">오늘술상의 <b>매칭 점수</b>는 이 7원칙에 아래 배점을 두어 계산해요 (합계 100점). 해당 없는 원칙은 ‘무난’으로 70%를 주고, 피해야 할 조합은 따로 감점합니다.</p>
+        <p class="hint">삼겹살과 소주, 치킨과 맥주, 전과 막걸리처럼 한국에서 흔히 함께 즐기는 조합에는 가산점을 더해요.</p>
         <div class="g-prin">${PRINCIPLES.map(([t, pt, how, ex]) => `<div class="g-pr"><div class="g-pr-h"><b>${esc(t)}</b><span class="g-pt">${pt}점</span></div>
           <p>${esc(how)}</p><small>예) ${esc(ex)}</small></div>`).join("")}</div>`, "점수 배점 포함")}
       ${fold("2. 술의 종류별 페어링", BY_DRINK.map(([t, head, rows, note]) => `<div class="g-sub">${t}</div>${table(head, rows)}${note ? `<p class="hint">${esc(note)}</p>` : ""}`).join(""))}

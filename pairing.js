@@ -1,6 +1,6 @@
 /* 오늘술상 — 음식 → 술 페어링 (구 '먹는거 먼저')
  * - 점수 엔진(pairing-engine.js)과 데이터(pairing-data.js)는 wine-sake-pairing 저장소에서 생성·검증한 파일
- * - 수록된 실제 제품(window.LIQUORS)을 페어링 스타일 54종 중 하나에 연결해 양방향으로 이어 준다
+ * - 수록된 실제 제품(window.LIQUORS)을 페어링 스타일 62종 중 하나에 연결해 양방향으로 이어 준다
  *   · 음식 → 스타일 점수 → 그 스타일의 실제 제품
  *   · 제품 상세 → 어울리는 음식 TOP
  * app.js 의 공통 함수는 window.SulApp 으로 받아 쓴다 (app.js 가 마지막에 넣어 준다).
@@ -9,7 +9,7 @@
   const DATA = window.PAIRING_DATA;
   const engine = window.PairingEngine.createEngine(DATA);
   const STYLES = Object.fromEntries(DATA.beverages.map((b) => [b.id, b]));
-  const TYPE_LABEL = { wine: "와인", sake: "사케&쇼추", whisky: "위스키", brandy: "꼬냑", chinese: "중국술", korean: "전통주" };
+  const TYPE_LABEL = { wine: "와인", sake: "사케&쇼추", whisky: "위스키", brandy: "꼬냑", chinese: "중국술", korean: "전통주", beer: "맥주" };
   const FILTERS = [["all", "전체"], ...Object.entries(TYPE_LABEL)];
   const SUBS = {
     "한식": ["고기·직화구이", "생선·해산물 구이", "볶음·철판", "찜·조림", "국·탕·찌개", "전·치킨·튀김", "회·무침·김치", "보쌈·족발·수육", "면·밥·분식"],
@@ -80,6 +80,17 @@
     if (has(/셰리|sherry|올로로소|oloroso|\bpx\b|맥캘란|macallan|글렌드로낙|glendronach|글렌파클라스|glenfarclas|아벨라워|aberlour|달모어|dalmore/i, t)) return "whisky_sherry_cask";
     return "whisky_scotch_classic";
   }
+  // v382: 맥주. 사이다·논알코올·신맛 맥주·복 계열은 비슷한 스타일이 없어 계산하지 않는다
+  function beerStyle(it) {
+    const t = `${it.style || ""}`;
+    if (has(/사이다|사이더|논알코올|라들러|람빅|괴즈|플랜더스|사워|고제|복$|복\b|둥켈$|다크 라거|스트롱 라거|데킬라|레몬/, t) && !has(/바이젠 둥켈/, t)) return null;
+    if (has(/스타우트|포터|흑맥주/, t)) return "beer_stout";
+    if (has(/밀맥주|바이젠|바이스|위트/, t)) return "beer_wheat";
+    if (has(/IPA/i, t)) return "beer_ipa";
+    if (has(/라거|필스너|헬레스|발포주|메르첸|쾰쉬/, t)) return "beer_lager";
+    if (has(/에일|비터|ESB|트리펠|두벨|쿼드|블론드|세종|비에르 드 가르드/i, t)) return "beer_ale";
+    return null;
+  }
   function styleOf(it) {
     if (!it) return null;
     const t = [it.style, it.ko, it.en, it.ja, it.zh, it.region].filter(Boolean).join(" ");
@@ -89,6 +100,7 @@
         if (has(/쇼추|shochu|焼酎|고구마 소주|보리 소주|우메슈|梅酒|리큐어|liqueur|\bgin\b|재패니즈 진/i, t)) return null;
         return sakeStyle(t);
       case "whisky": return whiskyStyle(t);
+      case "beer": return beerStyle(it);
       case "cognac": return has(/\bxo\b|xxo|엑스오|엑스트라|extra|최고급|hors d|나폴레옹|napoleon/i, t) ? "cognac_xo" : "cognac_vsop";
       case "baijiu":
         if (has(/장향|酱香|마오타이|茅台|moutai|랑주|郎酒|习酒|시주/i, t)) return "baijiu_sauce";
@@ -107,7 +119,7 @@
     }
   }
   // 스타일 → 술이 먼저야 분류 색(그라데이션·병 그림)
-  const catOf = (b) => ({ wine: "wine", sake: "sake", whisky: "whisky", brandy: "cognac", chinese: "baijiu" }[b.type]
+  const catOf = (b) => ({ wine: "wine", sake: "sake", whisky: "whisky", brandy: "cognac", chinese: "baijiu", beer: "beer" }[b.type]
     || (b.id.startsWith("soju") ? "soju" : "makgeolli"));
 
   /* 분류 화면: 주재료가 같은 음식(양념·조리법만 다른 것)은 떨어뜨리지 않고 나란히.
@@ -173,32 +185,38 @@
   // rows = 엔진 결과(점수순). turn = '다른 병' 누른 횟수, fixed = 공유 링크로 지정된 병
   function pickBottles(rows, { turn = 0, fixed = "" } = {}) {
     if (!rows.length) return { main: null, bands: [], count: 0 };
-    const top = rows[0].score;
+    // v382: 대표 술은 병이 있는 스타일 중 가장 높은 점수에서만 고른다 (아래 목록의 점수가 대표보다 높지 않게)
+    const able = rows.filter((r) => r.beverage.id !== "sake_koshu" && pickPool(r.beverage.id).length);
+    if (!able.length) return { main: null, bands: [], count: 0 };
+    const top = able[0].score;
     const easy = (t, krw) => (t === "wine" || t === "sake" ? (krw >= 18000 && krw <= 90000 ? 1.2 : krw <= 160000 ? 0 : -4) : krw <= 150000 ? 1 : krw <= 300000 ? -1 : -4);
-    const lead = rows.filter((r) => r.score >= top - 3 && r.beverage.id !== "sake_koshu").slice(0, 5).flatMap((r) =>
-      pickPool(r.beverage.id).slice(0, 30).map((p) => ({ ...p, r, s: p.q + easy(r.beverage.type, p.krw) + (r.score - top) * 0.45 }))).sort((a, b) => b.s - a.s);
+    const lead = able.filter((r) => r.score >= top - 3).slice(0, 5).flatMap((r) =>
+      pickPool(r.beverage.id).slice(0, 30).map((p) => ({ ...p, r, s: p.q + easy(r.beverage.type, p.krw) }))).sort((a, b) => b.r.score - a.r.score || b.s - a.s);
     const list = [], maker = new Set(), per = {};
     for (const p of lead) {   // 같은 생산자·같은 스타일로만 채우지 않기
       const m = makerOf(p.it), k = p.r.beverage.id;
       if (maker.has(m) || (per[k] || 0) >= 4) continue;
       maker.add(m); per[k] = (per[k] || 0) + 1; list.push(p); if (list.length >= 10) break;
     }
-    const first = list.length ? (dayNo() * 7) % Math.min(5, list.length) : 0, base = list[first] || null;
-    let main = list.length ? list[(first + turn) % list.length] : null;
+    // 점수가 높은 술부터. 1등 점수의 병끼리는 날마다 순서를 바꾼다
+    const best = list.filter((p) => p.r.score === top), rot = best.length ? (dayNo() * 7) % best.length : 0;
+    const order = [...best.slice(rot), ...best.slice(0, rot), ...list.filter((p) => p.r.score < top)];
+    const base = order[0] || null;
+    let main = order.length ? order[turn % order.length] : null;
     if (fixed) {
       const it = window.LIQUORS.find((x) => x.id === fixed), sid = it && styleOf(it), r = rows.find((x) => x.beverage.id === sid);
       if (r) main = { it, krw: A().krwOf(it), q: 0, r };
     }
     // 가격대 목록은 오늘의 첫 병을 기준으로 고정한다 — 병을 골라도 목록이 바뀌지 않게
     const used = new Set(base ? [makerOf(base.it)] : []), usedStyle = new Set(base ? [base.r.beverage.id] : []);
-    const near = rows.filter((r) => r.score >= top - 8).slice(0, 10);
+    const near = rows.filter((r) => r.score >= top - 8 && r.score <= top).slice(0, 10);
     const bands = BANDS.map(([label, lo, hi]) => {
       const c = near.flatMap((r) => pickPool(r.beverage.id).filter((p) => p.krw >= lo && p.krw < hi && !used.has(makerOf(p.it))).slice(0, 3)
         .map((p) => ({ ...p, r, label, s: p.q + (r.score - top) * 0.5 - (usedStyle.has(r.beverage.id) ? 1.5 : 0) }))).sort((a, b) => b.s - a.s)[0];
       if (c) { used.add(makerOf(c.it)); usedStyle.add(c.r.beverage.id); }
       return c;
     }).filter(Boolean);
-    return { main, bands, count: list.length };
+    return { main, bands, count: list.length, isBest: !!main && main.r.score === top };
   }
 
   /* ── 공통 조각 ───────────────── */
@@ -370,7 +388,7 @@ function renderPair() {
         if (f) go(`#/pair?f=${enc(f.dataset.pick)}`);
       };
       // 분류 목록이 바로 보이도록 내려 준다
-      requestAnimationFrame(() => $("#pcats").scrollIntoView({ block: "start" }));
+      requestAnimationFrame(() => $("#pcats")?.scrollIntoView({ block: "start" }));
       return;
     }
 
@@ -454,9 +472,9 @@ function renderPair() {
     // 술 종류 필터를 누른 뒤에는 목록을 열어 둔다
     // 검색하면 결과를 바로 펼친다: 셀러에 맞는 병이 있으면 '내 셀러에서 찾기', 없으면 '주종으로 찾기'
     $("#pseg").innerHTML = segTabs("pair", [{ k: "list", label: "추천" }, { k: "cellar", label: `${D2 ? "" : "🍷 "}내 셀러에서 찾기` }], "list");
-    wireSeg(view, () => $("#pseg").scrollIntoView({ block: "start", behavior: "smooth" }));
+    wireSeg(view, () => $("#pseg")?.scrollIntoView({ block: "start", behavior: "smooth" }));
     // 검색 결과가 화면 아래에 가려지지 않게: 결과 버튼 위치로 바로 내려 준다
-    requestAnimationFrame(() => $("#pseg").scrollIntoView({ block: "start" }));
+    requestAnimationFrame(() => $("#pseg")?.scrollIntoView({ block: "start" }));
     $("#pfilter").onclick = (e) => {
       const b = e.target.closest("[data-t]");
       if (b) go(`#/pair?f=${enc(food)}${b.dataset.t === "all" ? "" : `&t=${enc(b.dataset.t)}`}`);
@@ -464,7 +482,7 @@ function renderPair() {
   }
   /* ── v364: 어느 화면에서 고른 술이든 음식과 함께 공유 ───────────────── */
   const whyTitle = (r) => (r.reasons.some((x) => x.impact >= 0) ? "왜 어울려요?" : "참고할 점");
-  // 이 술과 음식의 궁합 (추천 화면과 같은 점수). 스타일을 알 수 없는 술(맥주·칵테일 등)은 null
+  // 이 술과 음식의 궁합 (추천 화면과 같은 점수). 스타일을 알 수 없는 술(칵테일·사이다 등)은 null
   function pairInfo(it, foodName) {
     const sid = it && foodName && styleOf(it); if (!sid) return null;
     const res = engine.pair(foodName), r = res.results.find((x) => x.beverage.id === sid);
@@ -510,9 +528,9 @@ function renderPair() {
         <span class="meta"><div class="pk-band">${esc(x.label)}</div><div class="name">${esc(nameOf(x.it))}</div>
           <div class="sub"><span>${esc(x.r.beverage.name_ko)}</span> · <span>궁합</span> ${x.r.score}</div></span>
         <div class="score est"><b>${esc(priceShort(x.it))}</b>${priceTag(x.it)}</div></button>`;
-    return `${cardHTML({ it: m.it, r: m.r, eb: "오늘은 이 한 병", id: m.it.id, next: p.count > 1 })}
+    return `${cardHTML({ it: m.it, r: m.r, eb: p.isBest ? "오늘은 이 한 병" : "고른 술", id: m.it.id, next: p.count > 1 })}
       ${p.bands.length ? `<div class="section-title">가격대로 고르기</div><div class="list">${p.bands.map(row).join("")}</div>` : ""}
-      <p class="hint">궁합 점수는 술의 스타일로 계산해요. 같은 스타일의 병은 점수가 같아요.</p>`;
+      <p class="hint">‘오늘은 이 한 병’은 궁합 점수가 가장 높은 술 중에서 골라요. 점수는 술의 스타일로 계산해서, 같은 스타일의 병은 점수가 같아요.</p>`;
   }
   /* ── 내 셀러에서 고르기 ───────────────── */
   function drawCellar(food) {
@@ -642,7 +660,7 @@ function renderPair() {
       ${pr ? fold(`${esc(food.name_ko)}와의 궁합 <span class="p-score inline ${scoreClass(pr.score)}"><b>${pr.score}</b>점</span>`, `${reasonsHtml(pr.reasons, 4)}
         ${pr.principles ? `<div class="p-prin"><div class="p-prin-h">페어링 7원칙 점수 <small>원칙별 배점 합계 100</small></div>${pr.principles.map((x) => `<div class="p-pr ${x.score / x.max >= 0.8 ? "good" : x.score / x.max < 0.45 ? "bad" : ""}">
           <div class="p-pr-top"><b>${esc(x.label)}</b><span>${Math.round(x.score)} / ${x.max}</span></div>
-          <i><em style="width:${Math.round((x.score / x.max) * 100)}%"></em></i><small>${esc(x.text)}</small></div>`).join("")}</div>` : ""}`) : ""}
+          <i><em style="width:${Math.round((x.score / x.max) * 100)}%"></em></i><small>${esc(x.text)}</small></div>`).join("")}${pr.classic ? `<p class="hint">한국에서 흔히 함께 즐기는 조합이라 7원칙 점수에 가산점을 더했어요.</p>` : ""}</div>` : ""}`) : ""}
       ${fold(`맛 프로파일 <small class="p-muted">0~5</small>`, `<div class="p-bars cat-text-${catOf(b)}">${axes.map(([k, l]) => `<div class="p-bar"><span>${l}</span><i><em style="width:${(b.profile[k] / 5) * 100}%"></em></i><span>${b.profile[k].toFixed(1)}</span></div>`).join("")}</div>`)}
       ${fold(`이 스타일의 술 <small class="p-muted">${items.length ? `수록 ${items.length}종` : "수록 제품 없음"}</small>`, items.length
         ? `<div class="chips" id="sSort" style="padding:0 0 8px">${Object.entries(SORTS).map(([k, v]) => `<button class="chip ${sort === k ? "active" : ""}" data-s="${k}">${v}</button>`).join("")}</div><div id="sprod"></div>`

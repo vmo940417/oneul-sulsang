@@ -27,7 +27,7 @@
     return o;
   };
   const toast = (m) => { const t = document.getElementById("toast"); if (!t) return alert(m); t.textContent = m; t.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), 6000); };
-  const today = () => new Date().toISOString().slice(0, 10);
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const saveBackupFile = () => {
     const data = { app: "오늘술상", kind: "backup", v: 1, at: new Date().toISOString(), cellar: get("cellar") || { bottles: [], log: [] }, edits: get("edits") || {}, useritems: get("useritems") || {}, firstRun: get("firstRun") };
     const a = document.createElement("a");

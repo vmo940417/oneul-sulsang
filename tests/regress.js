@@ -70,7 +70,7 @@ async function main() {
       const { ctx, page, errs } = await fresh(browser, { init });
       await page.goto(BASE + "#/pair?f=" + encodeURIComponent("삼겹살")); await page.waitForSelector(".pk-main");
       const first = await page.$eval(".pk-main", (x) => ({ id: x.dataset.id, txt: x.innerText }));
-      check("추천: 병 이름·가격(만 원대)·점수가 나옴", first.id && first.txt.includes("만 원대") && first.txt.includes("점"), first.txt.split("\n").join(" "));
+      check("추천: 병 이름·가격·점수가 나옴", first.id && /[만천] ?원/.test(first.txt) && first.txt.includes("점"), first.txt.split("\n").join(" "));
       check("추천: 가격대별 병이 2개 이상", (await page.$$(".pk-row")).length >= 2);
       await page.click("[data-next]");
       const second = await page.$eval(".pk-main", (x) => x.dataset.id);
@@ -342,6 +342,59 @@ async function main() {
       }
       check("manifest 6개 언어: 공유 받기 설정", !bad.length, bad.join(", "));
       await c2.close();
+    });
+
+    /* v382: 셀러에 새로 추가 · 종류별 용량 · 대표 술 점수 · 한국 대표 조합 */
+    jobs.push(async () => {
+      const c = await browser.newContext({ viewport: { width: 390, height: 844 } }); await c.addInitScript(AGE);
+      await c.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+      const p = await c.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+      await p.goto(BASE + "#/cellar"); await p.getByText("＋ 셀러에 추가").first().click();
+      await p.fill("#bq", "샤또 딸보"); await p.click('#bRes [data-pid="talbot"]'); await p.click('#editSheet button[type="submit"]'); await sleep(600);
+      const at = await p.evaluate(() => location.hash); await p.evaluate(() => history.back()); await sleep(600);
+      const v = await p.evaluate(() => document.querySelector("#view").innerText);
+      check("셀러: 새 병을 추가하면 바로 보임", /^#\/cellar\/.+/.test(at) && v.includes("1병") && !v.includes("비어 있어요") && !errs.length, at + " " + errs.join());
+      const size = {};
+      for (const [k, id] of [["소주", "b-chamisuloriginal"], ["맥주", "b-cassfresh"], ["막걸리", "b-jipyeongsaengssalmakgeolli"], ["와인", "talbot"]]) {
+        await p.goto(BASE + "#/item/" + id); await p.waitForSelector("#toCellar"); await p.click("#toCellar"); size[k] = await p.$eval('#editSheet [name="size"]', (x) => x.value); await p.click("#editSheet [data-close]"); }
+      check("셀러: 술 종류에 맞는 기본 용량", JSON.stringify(size) === JSON.stringify({ 소주: "360", 맥주: "500", 막걸리: "750", 와인: "750" }), JSON.stringify(size));
+      const r = await p.evaluate(() => { const P = window.Pairing, top = (n) => P.engine.pair(n).results[0].beverage.id; let bad = [];
+        for (const f of P.data.foods) { const all = P.engine.pair(f.name_ko).results; for (const t of ["all", "wine", "sake", "korean", "beer"]) { const x = P.pickBottles(t === "all" ? all : all.filter((r) => r.beverage.type === t)); if (x.main && x.bands.some((b) => b.r.score > x.main.r.score)) bad.push(f.name_ko + "/" + t); } }
+        return { bad, 삼겹살: top("삼겹살"), 치킨: top("후라이드 치킨"), 해물파전: top("해물파전"), 스테이크: top("스테이크") }; });
+      check("추천: 대표 술보다 점수가 높은 술이 목록에 없음", !r.bad.length, r.bad.slice(0, 5).join());
+      check("추천: 삼겹살 소주 · 치킨 맥주 · 파전 막걸리", r.삼겹살 === "soju_diluted" && r.치킨 === "beer_lager" && r.해물파전 === "makgeolli" && r.스테이크 === "cabernet_sauvignon", JSON.stringify(r));
+      await c.close();
+    });
+
+    /* v382: 한국 새벽 날짜 · 직접 적은 소주 · 셀러 밖 기록 · 저장한 술 지우기 · 외국어 입력창 */
+    jobs.push(async () => {
+      const c = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: "Asia/Seoul" }); await c.addInitScript(AGE);
+      await c.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+      const p = await c.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("dialog", (d) => d.accept());
+      await p.clock.setFixedTime(new Date("2026-12-26T01:30:00+09:00"));
+      const cel = () => p.evaluate(() => JSON.parse(localStorage.getItem("sulsajeon.cellar")));
+      await p.goto(BASE + "#/cellar"); await p.click("#cAdd"); await p.fill("#bq", "집에 있던 소주 zz");
+      const hid = await p.evaluate(() => ["#bVint", "#bWsLink"].every((x) => document.querySelector(x).classList.contains("hidden")));
+      await p.click('#editSheet [type="submit"]'); await sleep(500); const b = (await cel()).bottles[0];
+      check("셀러: 직접 적은 소주는 360ml · 빈티지 없음 · 한국 날짜", hid && +b.size === 360 && b.buyDate === "2026-12-26" && b.cat === "makgeolli", JSON.stringify([hid, b.size, b.buyDate, b.cat]));
+      await p.goto(BASE + "?l#/cellar"); await p.click("[data-k=log]"); await p.click("#logAdd"); await p.fill("[name=nm]", "테스트 술"); await p.click('#editSheet [type="submit"]'); await sleep(400);
+      const msg = await p.$eval("#toast", (e) => e.textContent), lg = (await cel()).log[0];
+      check("셀러 밖에서 마신 술 기록 알림", /마신 기록에 남겼어요/.test(msg) && lg.date === "2026-12-26", msg + " " + lg.date);
+      await p.evaluate(() => { localStorage.setItem("sulsajeon.useritems", JSON.stringify({ "u-t": { id: "u-t", user: true, cat: "whisky", ko: "내 위스키", en: "My W", pairing: {} } })); const d = JSON.parse(localStorage.getItem("sulsajeon.cellar")); d.bottles.push({ id: "zz", itemId: "u-t", name: "", vintage: "", size: 700, qty: 1 }); localStorage.setItem("sulsajeon.cellar", JSON.stringify(d)); });
+      await p.goto(BASE + "?u#/item/u-t/overview"); await p.click("#editBtn"); await p.click("#resetEdit"); await sleep(1000);
+      const z = (await cel()).bottles.find((x) => x.id === "zz");
+      check("저장한 술을 지워도 셀러 병의 이름이 남음", z?.name === "내 위스키" && z?.cat === "whisky", JSON.stringify(z));
+      const left = {};
+      for (const l of ["en", "ja", "fr", "it", "zh"]) { await p.evaluate((l) => localStorage.setItem("sulsajeon.lang", JSON.stringify(l)), l); await p.goto(BASE + "?" + l + "#/cellar"); await p.click("#cAdd"); await sleep(150);
+        const k = await p.evaluate(() => [...document.querySelectorAll("#editSheet label,#editSheet button,#editSheet option,#editSheet .notice")].map((e) => e.innerText).filter((t) => /[가-힣]/.test(t))); if (k.length) left[l] = k.slice(0, 3); }
+      check("외국어: 셀러 입력창에 한국어가 남지 않음", !Object.keys(left).length && !errs.length, JSON.stringify(left) + errs.join());
+      const sums = [];
+      for (const [size, ws] of [[750, 0], [1500, 0], [750, 1000]]) { await p.evaluate(([size, ws]) => { localStorage.setItem("sulsajeon.lang", '"ko"'); localStorage.setItem("sulsajeon.cellar", JSON.stringify({ bottles: [{ id: "m", itemId: "talbot", name: "", vintage: "2016", size, qty: 1, ...(ws ? { ws: { usd: ws, at: "2026-12-26" } } : {}) }], log: [] })); }, [size, ws]);
+        const one = []; for (const h of ["#/cellar", "#/cellar/dash"]) { await p.goto(BASE + "?m" + size + ws + "#/"); await p.goto(BASE + "?m" + size + ws + h); await sleep(300); one.push(await p.evaluate(() => document.querySelector("#view").innerText.match(/[\d,.]+[만천]? ?원대?/)?.[0] || "")); } sums.push(one); }
+      check("셀러: 매그넘·불러온 시세가 합계에 반영", sums.every((x) => x[0] && x[0] === x[1]) && new Set(sums.map((x) => x[0])).size === 3, JSON.stringify(sums));
+      const w = await p.evaluate(() => ["치맥", "삼쏘", "피맥"].map((x) => window.Pairing.engine.findFood(x)?.name_ko));
+      check("음식: 치맥·삼쏘·피맥을 알아들음", w.join() === "후라이드 치킨,삼겹살 구이,마르게리타 피자", w.join());
+      await c.close();
     });
 
     /* 13. 서비스 워커 — 설치 후 오프라인으로 열림 */
