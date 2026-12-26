@@ -41,6 +41,8 @@
   const SOJU_FOOD = /삼겹|목살|항정|갈매기살|돼지갈비 \(|곱창|막창|대창|족발|보쌈|수육|편육|머리고기|닭발|닭똥집|오돌뼈|두루치기|제육볶음|감자탕|순대국|순대볶음|김치찌개|부대찌개|매운탕|해물탕|알탕|조개탕|꽃게탕|대구탕|어묵탕|어묵전골|해물전골|낙지전골|닭볶음탕|골뱅이|아구찜|아귀찜|해물찜|꼼장어|곰장어|쭈꾸미|주꾸미|낙곱새|불낙|오징어볶음|낙지볶음|산낙지|광어회|물회|과메기|조개구이|뼈해장국/;
   const BEER_KO = /치킨|통닭|닭강정|파닭|골뱅이|노가리|먹태|쥐포|한치구이|마른오징어|감자튀김|감자칩|어니언링|치즈스틱|소시지 구이|나초|프레첼|땅콩|팝콘|떡볶이/;   // 한식·안주
   const BEER_ETC = /부리토|탕수육|꿔바로우|깐풍|케밥|커리|카레|함박|야키소바|야키니쿠|호루몬|버팔로|치킨 텐더|피시 ?앤 ?칩스|감자튀김|가라아게|군만두|교자|꼬치|소시지|삼겹살 구이|마라/;   // 그 밖에 흔히 곁들이는 음식
+  const SAKE_RAW = /^sake_(honjozo|junmai|junmai_ginjo|junmai_daiginjo|ginjo|nama|kimoto)$/;
+  const sushiOrSashimi = (food) => (food.cuisine === '일식' && has(food, 'sushi', 'raw_fish')) || /^광어회/.test(food.name_ko);
   const BAIJIU_FOOD = /짜장|탕수|꿔바로우|탕추|회과육|양꼬치|깐풍|라조기|유산슬|동파육|고추잡채|샤오러우|마라샹궈|훠궈/;
   /* v385: 네비올로(바롤로급)는 스테이크·한우·찜, 이탈리아·프랑스·스페인 고기 요리처럼 제자리가 있는 음식에서만 제 점수를 준다.
      탄닌·산도가 모두 높아 원칙 점수만으로는 햄버거·카레·짜장면까지 1등이 되기 때문이다. */
@@ -56,6 +58,9 @@
   const isKorean = (food) => food.cuisine === '한식' || !food.cuisine;
   function classicOf(bev, food) {
     const n = food.name_ko;
+    // v386: 초밥·회는 사케가 앞선다 (한식 광어회도 소주는 그다음)
+    if (SAKE_RAW.test(bev.id) && sushiOrSashimi(food)) return 0.85;
+    if (bev.id === 'soju_diluted' && sushiOrSashimi(food)) return isKorean(food) ? 0.6 : 0;
     if (bev.id === 'soju_diluted') return isKorean(food) && SOJU_FOOD.test(n) ? 0.93 : 0;
     if (bev.id === 'soju_distilled') return isKorean(food) && SOJU_FOOD.test(n) ? 0.6 : 0;
     if (bev.id === 'beer_lager') return NOT_BEER.test(n) ? 0 : (isKorean(food) || food.cuisine === '안주·디저트') && BEER_KO.test(n) ? 0.88 : BEER_FAST.test(n) ? 0.7 : BEER_ETC.test(n) ? 0.5 : 0;
@@ -66,7 +71,7 @@
     if (bev.id === 'makgeolli') return isKorean(food) && (has(food, 'jeon') || MAK_FOOD.test(n)) ? 0.7 : 0;
     return 0;
   }
-  const OLD_PAIR = new Set(['chablis', 'champagne', 'sake_junmai_ginjo', 'zinfandel']);   // 한국이 아니라 세계적으로 알려진 조합
+  const OLD_PAIR = new Set(['chablis', 'champagne', 'zinfandel', 'sake_honjozo', 'sake_junmai', 'sake_junmai_ginjo', 'sake_junmai_daiginjo', 'sake_ginjo', 'sake_nama', 'sake_kimoto']);   // 한국이 아니라 세계적으로 알려진 조합
   const CLASSIC_TOP = 85;
   // v383: 치즈·양식에서는 막걸리 점수를 낮춘다
   const WESTERN = ['양식', '이탈리아식', '프랑스식', '스페인식'], WESTERN_MAK = 12;
