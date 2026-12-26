@@ -66,7 +66,9 @@
         // 디저트는 바디만이 아니라 '단맛의 무게'까지 함께 본다 (가볍고 달콤한 모스카토도 케이크와 균형을 이룸)
         const dessert = food && (food.protein === 'dessert' || (food.tags || []).includes('dessert'));
         const body = dessert ? (b.body + b.sweetness) / 2 : b.body;
-        const d = 0.7 * Math.abs(body - f.intensity) + 0.3 * Math.abs(b.aroma - f.intensity);
+        let d = 0.7 * Math.abs(body - f.intensity) + 0.3 * Math.abs(b.aroma - f.intensity);
+        // v385: 날생선·초밥·굴에는 탄닌 없고 산도 있는 가벼운 와인·사케의 무게 차이를 덜 본다
+        if (food && SEAFOOD.has(food.protein) && has(food, 'raw_fish', 'sushi', 'oyster') && (bev.type === 'wine' || bev.type === 'sake') && b.tannin < 1 && b.acidity >= 2.5 && b.body <= 3 && body > f.intensity) d = Math.max(0, d - 0.6);
         const v = clamp01(1 - d / 2.5);
         // 도수 30% 이상 증류주는 바디가 맞아도 식사 요리에선 알코올이 앞선다 — 제 나라 음식(백주↔중식)이 아니면 상한
         if (bev && bev.abv >= 30 && bev.home_cuisine !== food.cuisine && v > 0.75) return [0.75, '도수가 높아 식사 요리와는 술이 앞서기 쉽습니다'];
@@ -111,7 +113,9 @@
         const dessert = food.protein === 'dessert' || has(food, 'dessert');
         const lim = dessert ? 0.5 : 1.5;
         if (gap > lim) return [clamp01(NEUTRAL - (gap - lim) * 0.45), '음식이 술보다 달아 술이 시고 밋밋하게 느껴집니다'];
-        if (f.sweet >= 3.5 && gap <= 0.5) return [1, '술이 음식만큼 달아 디저트와 조화를 이룹니다'];
+        if (f.sweet >= 3.5 && gap <= 0.5 && dessert) return [1, '술이 음식만큼 달아 디저트와 조화를 이룹니다'];
+        // v385: 단 소스 요리(탕수육·바비큐 립 등)는 디저트가 아니므로 아주 단 술은 감점 (짭짤한 치즈·푸아그라는 예외)
+        if (!dessert && b.sweetness >= 3.5 && !has(food, 'blue_cheese', 'hard_cheese', 'washed_cheese', 'foie_gras')) return [clamp01(NEUTRAL - (b.sweetness - 2) * 0.2), '술이 너무 달아 식사 요리와 겉돕니다'];
         const excess = -gap - 1.5;
         const saltyRich = has(food, 'blue_cheese', 'hard_cheese', 'washed_cheese', 'foie_gras');   // 단맛-짠맛 대비가 통하는 짭짤한 치즈·푸아그라만
         if (excess > 0 && !saltyRich) return [clamp01(NEUTRAL - excess * 0.45), '술이 너무 달아 식사 요리와 겉돕니다'];
@@ -195,6 +199,10 @@
       if (classic && total < CLASSIC_TOP) total += (CLASSIC_TOP - total) * classic;
       reasons.sort((x, y) => Math.abs(y.impact) - Math.abs(x.impact));
       if (classic) reasons.unshift({ text: '한국에서 흔히 함께 즐기는 조합입니다', impact: 10, principle: '즐겨 먹는 조합' });
+      // v385: 네비올로(바롤로급)는 탄닌·산도만으로 과대평가되므로 이탈리아·프랑스 요리(피자 제외)나 트러플·버섯이 아니면 감점.
+      //       그 자리를 대신 차지하는 기모토·야마하이 사케도 한식·일식이 아니면 감점
+      if (bev.id === 'nebbiolo' && !((['이탈리아식', '프랑스식'].includes(food.cuisine) && !has(food, 'pizza')) || has(food, 'truffle', 'mushroom'))) total -= 6;
+      if (bev.id === 'sake_kimoto' && !['일식', '한식'].includes(food.cuisine)) total -= 4;
       // 원칙 합계(무난하면 70점)를 1~99 점으로 펼친다: 무난 70 → 72, 아주 잘 맞음 → 90점대, 부딪힘 → 50점 아래
       const score = pyRound(total * 1.5 - 33) - (bev.id === 'makgeolli' && cheeseOrWestern(food) ? WESTERN_MAK : 0);
       return { score: Math.max(1, Math.min(99, score)), raw: pyRound(total, 1), reasons: reasons.slice(0, MAX_REASONS), principles: parts, classic: !!classic };
@@ -222,7 +230,8 @@
     function findFood(query) {
       const q = norm(query);
       if (!q) return null;
-      return data.foods.find((f) => names(f).includes(q))
+      return data.foods.find((f) => norm(f.name_ko) === q)   // v385: 다른 음식의 별칭보다 이름이 똑같은 음식을 먼저
+        || data.foods.find((f) => names(f).includes(q))
         || data.foods.find((f) => names(f).some((n) => n.includes(q) || (n.length >= 3 && q.includes(n))))
         // 한 글자 오타 허용 ("유실슬" → 유산슬). 3자 이상일 때만.
         || (q.length >= 3 && data.foods.find((f) => names(f).some((n) => n.length >= 3 && oneEdit(q, n))))
@@ -276,7 +285,8 @@
       const top = results[0]?.score;
       const k = results.findIndex((r) => r.score === top && LOCAL.test(r.beverage.id));
       const j = results.findIndex((r) => !capped(r.beverage) && !LOCAL.test(r.beverage.id));
-      if (k >= 0 && j >= 0) {
+      // v385: 그 술의 실제 점수가 1등과 3점 안쪽일 때만 묶는다
+      if (k >= 0 && j >= 0 && results[j].score >= top - 3) {
         const co = results[j], local = results[k];
         co.score = top; co.coTop = local.coTop = true;
         results.splice(0, results.length, co, local, ...results.filter((r) => r !== co && r !== local));

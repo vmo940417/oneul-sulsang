@@ -360,9 +360,12 @@ async function main() {
       check("셀러: 술 종류에 맞는 기본 용량", JSON.stringify(size) === JSON.stringify({ 소주: "360", 맥주: "500", 막걸리: "750", 와인: "750" }), JSON.stringify(size));
       const r = await p.evaluate(() => { const P = window.Pairing, top = (n) => P.engine.pair(n).results[0].beverage.id, two = (n) => P.engine.pair(n).results[1].beverage.id; let bad = [];
         for (const f of P.data.foods) { const all = P.engine.pair(f.name_ko).results; for (const t of ["all", "wine", "sake", "korean", "beer"]) { const x = P.pickBottles(t === "all" ? all : all.filter((r) => r.beverage.type === t)); if (x.main && x.bands.some((b) => b.r.score > x.main.r.score)) bad.push(f.name_ko + "/" + t); } }
-        return { bad, 삼겹살: two("삼겹살"), 치킨: top("후라이드 치킨"), 해물파전: two("해물파전"), 스테이크: top("스테이크"), 공동: ["삼겹살", "해물파전"].every((n) => { const x = P.engine.pair(n).results; return x[0].score === x[1].score && x[1].coTop; }) }; });
+        return { bad, 삼겹살: two("삼겹살"), 치킨: top("후라이드 치킨"), 해물파전: top("해물파전"), 스테이크: top("스테이크"), 공동: ["삼겹살"].every((n) => { const x = P.engine.pair(n).results; return x[0].score === x[1].score && x[1].coTop; }),
+          단독: ["해물파전", "알탕", "광어회 / 흰살 생선회"].every((n) => !P.engine.pair(n).results[0].coTop),
+          v385: ["알탕", "수제 햄버거", "스테이크 프리트", "생굴", "도미회"].map(top).join(), 이름: P.data.foods.filter((f) => P.engine.findFood(f.name_ko).name_ko !== f.name_ko).map((f) => f.name_ko) }; });
       check("추천: 대표 술보다 점수가 높은 술이 목록에 없음", !r.bad.length, r.bad.slice(0, 5).join());
-      check("추천: 삼겹살 소주·파전 막걸리는 공동 1등 두 번째 · 치킨 맥주", r.삼겹살 === "soju_diluted" && r.치킨 === "beer_lager" && r.해물파전 === "makgeolli" && r.공동 && r.스테이크 === "cabernet_sauvignon", JSON.stringify(r));
+      check("추천: 삼겹살 소주는 공동 1등 두 번째 · 3점 넘게 앞서면 단독 1등(파전 막걸리) · 치킨 맥주", r.삼겹살 === "soju_diluted" && r.치킨 === "beer_lager" && r.해물파전 === "makgeolli" && r.공동 && r.단독 && r.스테이크 === "cabernet_sauvignon", JSON.stringify(r));
+      check("추천(v385): 어색한 1위 수정 · 이름이 같은 음식을 먼저 찾음", r.v385 === "soju_diluted,malbec,nebbiolo,chablis,sake_honjozo" && !r.이름.length, r.v385 + " " + r.이름.join());
       await c.close();
     });
 
