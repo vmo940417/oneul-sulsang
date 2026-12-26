@@ -4868,3 +4868,9 @@ Object.assign(window.I18N_X, {"ml": {"fr": {"페어링": "Accords", "술검색":
   P(/^백업\((?:([\d-]+) · )?셀러 (\d+)종 · 시음 기록 (\d+)회 · 내 수정 (\d+)건 · 저장한 술 (\d+)건\)을 불러올까요\?[\s\S]*$/, "バックアップ $1 (セラー$2種・記録$3件・編集$4件・保存したお酒$5件) を読み込みますか?\n\nセラーと記録は今のものと合わせ、画面設定はバックアップの値に変わります。", "Load backup $1 (cellar $2 · log $3 · edits $4 · saved drinks $5)?\n\nCellar and log are merged with yours; display settings are replaced.", "Charger la sauvegarde $1 (cave $2 · journal $3 · modifications $4 · boissons $5) ?\n\nCave et journal seront fusionnés ; les réglages d’affichage seront remplacés.", "Caricare il backup $1 (cantina $2 · diario $3 · modifiche $4 · bevande $5)?\n\nCantina e diario saranno uniti ai tuoi; le impostazioni saranno sostituite.", "要载入备份 $1（酒窖$2款 · 记录$3条 · 修改$4条 · 已存酒$5条）吗？\n\n酒窖和记录会与现有内容合并，显示设置将替换为备份值。");
   P(/^직접 수정·저장한 정보를 모두 지울까요\?$/, "自分で編集・保存した情報をすべて削除しますか?", "Delete all your edits and saved drinks?", "Supprimer toutes vos modifications et boissons enregistrées ?", "Eliminare tutte le modifiche e le bevande salvate?", "要删除所有修改和保存的内容吗？");
 })();
+/* v384 */
+(() => { const X = window.I18N_X; const U = (ko, ja, en, fr, it, zh) => { X.ui.push([ko, ja, en]); X.ml.fr[ko] = fr; X.ml.it[ko] = it; X.ml.zh[ko] = zh; };
+  U("모두 지우기", "すべて消去", "Clear all", "Tout effacer", "Cancella tutto", "全部清除");
+  U("최근 본 술을 모두 지울까요?", "最近見たお酒をすべて消去しますか?", "Clear all recently viewed drinks?", "Effacer toutes les boissons vues récemment ?", "Cancellare tutte le bevande viste di recente?", "要清除所有最近浏览的酒吗？");
+  U("최근 검색한 음식을 모두 지울까요?", "最近検索した料理をすべて消去しますか?", "Clear all recently searched dishes?", "Effacer tous les plats recherchés récemment ?", "Cancellare tutti i piatti cercati di recente?", "要清除所有最近搜索的菜吗？");
+})();

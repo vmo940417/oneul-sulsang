@@ -419,8 +419,15 @@ function renderPair() {
       ${hist}`;
     $("#pRecRow")?.addEventListener("click", (e) => {   // v288: 새 시안도 최근 검색한 음식은 말풍선
       const row = e.currentTarget; if (row.classList.contains("tip-open")) return A().closeTip();
-      const tp = A().openTip(row, (x) => { x.innerHTML = `<div class="gtip-h">${esc(t("최근 검색한 음식"))}</div><div class="hist-scroll hist-foods">${hist}</div>`; }, "wide");
-      tp.onclick = (ev) => { const b = ev.target.closest("[data-f]"); if (b) submit(b.dataset.f); };
+      const tp = A().openTip(row, (x) => { x.innerHTML = `<div class="gtip-h hist-h"><span>${esc(t("최근 검색한 음식"))}</span><button type="button" class="linkbtn" data-clear>${esc(t("모두 지우기"))}</button></div><div class="hist-scroll hist-foods">${hist}</div>`; }, "wide");
+      tp.onclick = (ev) => {
+        if (ev.target.closest("[data-clear]")) {   // v384: 최근 검색한 음식 모두 지우기
+          if (!confirm(t("최근 검색한 음식을 모두 지울까요?"))) return;
+          A().store.del("pairRecent"); A().store.del("pairRecentAt"); A().closeTip(); A().popTip(() => { A().render(); A().toast("최근 본 기록을 지웠습니다"); });
+          return;
+        }
+        const b = ev.target.closest("[data-f]"); if (b) submit(b.dataset.f);
+      };
     });
     const recBox = $("#pRecBox"); if (recBox) { recBox.remove(); recBox.classList.remove("hidden"); }
     $("#pRecTile")?.addEventListener("click", (e) => {   // v285: 펼치기 대신 말풍선

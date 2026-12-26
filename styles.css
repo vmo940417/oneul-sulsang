@@ -1466,3 +1466,6 @@ a.d2-row { text-decoration: none; }
 :lang(ja) .d2-ct b { font-size: calc(13.5px * var(--fs)); }
 .medal.sm { overflow-wrap: anywhere; text-align: center; }
 .rating .note a { display: inline-flex; align-items: center; min-height: 40px; }
+/* v384: 최근 목록 말풍선의 모두 지우기 */
+.gtip-h.hist-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hist-h .linkbtn { background: none; border: 1px solid var(--line, #8886); border-radius: 999px; color: var(--muted, #888); font: inherit; white-space: nowrap; padding: 6px 12px; cursor: pointer; }

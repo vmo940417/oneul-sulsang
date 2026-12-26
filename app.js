@@ -1189,8 +1189,12 @@ function drawHome2(out) {
   out.querySelectorAll(".d2-cat").forEach((x) => (x.onclick = () => go("#/browse/" + x.dataset.cat)));
   $("#recRow")?.addEventListener("click", (e) => {   // v288: 최근 본 술은 말풍선
     const row = e.currentTarget; if (row.classList.contains("tip-open")) return closeTip();
-    const tp = openTip(row, (x) => { x.innerHTML = `<div class="gtip-h">${t("최근 본 술")}</div><div class="hist-scroll">${histGroups(recentAll, store.get("recentAt", {}), itemRow)}</div>`; }, "wide");
+    const tp = openTip(row, (x) => { x.innerHTML = `<div class="gtip-h hist-h"><span>${t("최근 본 술")}</span><button type="button" class="linkbtn" data-clear>${t("모두 지우기")}</button></div><div class="hist-scroll">${histGroups(recentAll, store.get("recentAt", {}), itemRow)}</div>`; }, "wide");
     bindItems(tp);
+    tp.querySelector("[data-clear]").onclick = () => {   // v384: 최근 본 술 모두 지우기
+      if (!confirm(t("최근 본 술을 모두 지울까요?"))) return;
+      store.del("recent"); store.del("recentAt"); closeTip(); popTip(() => { render(); toast("최근 본 기록을 지웠습니다"); });
+    };
   });
   $("#cellarCta")?.addEventListener("click", () => go("#/cellar"));
   out.querySelector("#rqClear")?.addEventListener("click", () => { store.del(RQ_KEY); drawHome2(out); });
@@ -2054,7 +2058,7 @@ function renderHowto() {
 window.SulApp = { kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v383";
+const APP_VERSION = "2026.12-v384";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;

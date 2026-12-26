@@ -486,6 +486,21 @@ async function main() {
       await ctx.close();
     });
 
+    // v384: 최근 본 술·최근 검색한 음식 모두 지우기 (취소하면 그대로, 다른 기록은 남음)
+    for (const lang of ["ko", "en"]) jobs.push(async () => {
+      const { ctx, page, errs } = await fresh(browser, { init: `if (!sessionStorage.getItem("seed")) { sessionStorage.setItem("seed", "1"); localStorage.setItem("sulsajeon.lang", JSON.stringify("${lang}")); localStorage.setItem("sulsajeon.recent", JSON.stringify(["talbot"])); localStorage.setItem("sulsajeon.pairRecent", JSON.stringify(["삼겹살 구이"])); }` });
+      const get = (k) => page.evaluate((k) => localStorage.getItem("sulsajeon." + k), k), asked = [];
+      let ok = false; page.on("dialog", (d) => { asked.push(d.message()); ok ? d.accept() : d.dismiss(); });
+      for (const [hash, row, key, other] of [["#/search", "#recRow", "recent", "pairRecent"], ["#/pair", "#pRecRow", "pairRecent", ""]]) {
+        await page.goto(BASE + hash); ok = false; await page.click(row); await page.click(".gtip [data-clear]"); await sleep(300);
+        const kept = await get(key), open = await page.$(".gtip");
+        ok = true; await page.click(".gtip [data-clear]"); await sleep(700);
+        const gone = await get(key), left = await page.$(row), still = other ? await get(other) : "x", at = await page.evaluate(() => location.hash);
+        check(`최근 목록 모두 지우기 (${lang} ${hash})`, !!kept && !!open && !gone && !left && !!still && at === hash && !errs.length && (lang === "ko" || !/[가-힣]/.test(asked.join(""))), JSON.stringify([kept, gone, at, asked.at(-1), errs[0]]));
+      }
+      await ctx.close();
+    });
+
     // v370: 외국어 화면의 품종·평가 탭에 한국어가 남지 않는지 (모든 술)
     for (const lang of ["ja", "en", "fr", "it", "zh"]) jobs.push(async () => {
       const { ctx, page, errs } = await fresh(browser, { init: `localStorage.setItem("sulsajeon.lang", JSON.stringify("${lang}"))` });
