@@ -88,8 +88,7 @@
     el.innerHTML = `<div class="sheet-bg"></div><div class="sheet"><div class="grab"></div>
       <h3 class="sheet-h">${d.food ? "이 조합 공유하기" : "이 술 공유하기"}</h3>
       <div class="sc-prev" aria-busy="true"></div>
-      <button type="button" class="btn block" data-img disabled>카드 이미지 보내기</button>
-      <button type="button" class="btn ghost block" data-link style="margin-top:8px">링크 보내기</button>
+      <button type="button" class="btn block" data-link>링크 보내기</button>
       <p class="hint" style="text-align:center">${!shared(d.it) ? "링크를 열면 오늘술상에서 찾아볼 수 있어요" : d.food ? "링크를 열면 같은 추천이 그대로 나와요" : "링크를 열면 이 술 정보가 나와요"}</p>
       <button type="button" class="btn ghost block" data-close>닫기</button></div>`;
     document.body.appendChild(el);
@@ -102,19 +101,13 @@
       if (!navigator.share) return copy();
       try { await navigator.share({ title, text, url }); } catch (e) { if (!cancelled(e)) copy(); }
     };
-    const b = el.querySelector("[data-img]"), prev = el.querySelector(".sc-prev");
+    const prev = el.querySelector(".sc-prev");
     try {
-      // 공유 창은 손가락으로 누른 바로 그때만 열 수 있어서, 그림을 미리 만들어 둔다
-      const blob = await draw(d), file = new File([blob], "drinking-table.jpg", { type: "image/jpeg" });
+      // v406: 카드는 미리보기만 (보내기는 링크 하나)
+      const blob = await draw(d);
       if (!el.isConnected) return;
-      const src = URL.createObjectURL(blob), im = new Image();
-      im.alt = title; im.src = src; prev.replaceChildren(im); prev.removeAttribute("aria-busy"); b.disabled = false;
-      const save = () => { const a = document.createElement("a"); a.href = src; a.download = file.name; a.click(); toast(t("이미지를 저장했어요")); };
-      b.onclick = async () => {
-        if (!navigator.canShare?.({ files: [file] })) return save();
-        try { await navigator.share({ files: [file], title, text: `${text}\n${url}` }); } catch (e) { if (!cancelled(e)) save(); }
-      };
-    } catch (e) { console.error(e); prev.innerHTML = `<p class="hint">${esc(t("그림을 만들지 못했어요. 링크로 보내 주세요."))}</p>`; prev.removeAttribute("aria-busy"); }
+      const im = new Image(); im.alt = title; im.src = URL.createObjectURL(blob); prev.replaceChildren(im); prev.removeAttribute("aria-busy");
+    } catch (e) { console.error(e); prev.remove(); }
   }
   window.ShareCard = { open, draw, linkOf };
 })();

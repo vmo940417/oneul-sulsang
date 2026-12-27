@@ -116,10 +116,9 @@ async function main() {
       const cont = await page.evaluate(() => window.Pairing.styleOf(window.LIQUORS.find((x) => x.id === document.querySelector(".pk-main").dataset.id)));
       check("추천: 새로 고친 뒤에도 '다른 병 보기'는 보던 병의 다음 순위", cont === cyc.third, cont);
       const shown = await page.$eval(".pk-main", (x) => x.dataset.id);
-      await page.click("[data-share]"); await page.waitForSelector("#shareSheet [data-img]:not([disabled])");
-      await page.click("#shareSheet [data-img]");
-      const img = await page.evaluate(() => window.__shared);
-      check("공유: 카드 이미지가 만들어져 전달됨", img?.files?.[0]?.[0] === "image/jpeg" && img.files[0][1] > 20000, JSON.stringify(img?.files));
+      await page.click("[data-share]"); await page.waitForSelector("#shareSheet .sc-prev img");
+      const sh = await page.evaluate(() => ({ img: !!document.querySelector("#shareSheet [data-img]"), w: document.querySelector("#shareSheet .sc-prev img").naturalWidth, btns: document.querySelectorAll("#shareSheet button").length }));
+      check("공유: 카드 미리보기와 링크 보내기 버튼 하나", !sh.img && sh.w > 0 && sh.btns === 2, JSON.stringify(sh));
       await page.click("#shareSheet [data-link]");
       const url = await page.evaluate(() => window.__shared.url);
       await page.goto(url); await page.reload(); await page.waitForSelector(".pk-main");
@@ -134,7 +133,7 @@ async function main() {
       check("상세: 음식을 고르고 온 술이면 '추천' 탭 유지", await page.$eval('#tabbar [data-tab="pair"]', (x) => x.classList.contains("active")));
       await page.click('#dtabs [data-t="pairing"]'); await page.waitForSelector(".p-foods");
       check("상세: 페어링 탭에 음식 먼저로 가는 버튼이 없음", await page.evaluate(() => !!document.querySelector(".p-foods") && !document.querySelector('#view a[href="#/pair"]')));
-      await page.click('#dtabs [data-t="price"]'); await page.click("[data-share-it]"); await page.waitForSelector("#shareSheet [data-img]:not([disabled])");
+      await page.click('#dtabs [data-t="price"]'); await page.click("[data-share-it]"); await page.waitForSelector("#shareSheet .sc-prev img");
       await page.click("#shareSheet [data-link]"); const url2 = await page.evaluate(() => window.__shared.url);
       check("공유: 가격대에서 고른 병도 음식과 함께 공유", url2.includes("/pair?f=") && url2.endsWith("&b=" + encodeURIComponent(row)), decodeURIComponent(url2.split("#")[1]));
       await page.click("#shareSheet [data-close]"); await sleep(400); await page.goBack(); await page.waitForSelector(".pk-main");
@@ -145,7 +144,7 @@ async function main() {
       await page.click(".pk-row"); await sleep(600); await page.click(".pk-main"); await page.waitForSelector("[data-share-it]"); await page.goBack(); await page.waitForSelector(".pk-main");
       const bk = await page.evaluate(() => ({ h: decodeURIComponent(location.hash), id: document.querySelector(".pk-main").dataset.id }));
       check("추천: 음식을 두 번 찾아도 '뒤로'는 방금 음식", bk.h.includes("광어회") && bk.id === row2, JSON.stringify(bk));
-      await page.goto(BASE + "#/item/opus-one/overview"); await page.waitForSelector("#shareIt"); await page.click("#shareIt"); await page.waitForSelector("#shareSheet [data-img]:not([disabled])");
+      await page.goto(BASE + "#/item/opus-one/overview"); await page.waitForSelector("#shareIt"); await page.click("#shareIt"); await page.waitForSelector("#shareSheet .sc-prev img");
       await page.click("#shareSheet [data-link]");
       check("공유: 음식 없이 술만도 공유", (await page.evaluate(() => window.__shared.url)).endsWith("#/item/opus-one/overview"));
       await page.click("#shareSheet [data-close]"); await sleep(300);
