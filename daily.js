@@ -120,15 +120,18 @@
       <p class="d-why">${esc(story)}</p>
       <a class="d-link" href="#/search?q=${enc(q)}">이 산지의 술 찾아보기 ›</a>`);
   }
+  const safety = `<footer class="safety"><p><b>지나친 음주는 건강을 해쳐요.</b> <span>궁합 점수는 음식과 술의 어울림을 정리한 참고용이며, 음주를 권하는 것이 아니에요. 임신 중이거나 약을 드시는 중, 운전 전에는 마시지 마세요. 술을 마신 사람이 깨워도 반응이 없거나 숨이 느리고 불규칙하면 바로 119에 연락하세요.</span></p><p><a href="privacy.html">개인정보처리방침</a></p></footer>`;
   // 화면 맨 아래에 붙인다
   function mount(el, which) {
     if (!el) return;
     const html = { pair: pairCard, search: () => drinkCard() + seasonCard(), cellar: cellarCard, ranking: regionCard }[which]?.() || "";
-    if (!html) return;
-    const wrap = document.createElement("div");
-    wrap.className = "daily-wrap";
-    wrap.innerHTML = `<div class="daily-head"><span>오늘의 추천</span></div>${html}`;
-    el.appendChild(wrap);
+    if (html) {
+      const wrap = document.createElement("div");
+      wrap.className = "daily-wrap";
+      wrap.innerHTML = `<div class="daily-head"><span>오늘의 추천</span></div>${html}`;
+      el.appendChild(wrap);
+    }
+    if (which === "pair") el.insertAdjacentHTML("beforeend", safety);   // v399: 음식 먼저 화면 아래 음주 주의 안내
   }
   window.Daily = { mount, pairCard, drinkCard, seasonCard, cellarCard, regionCard };
 })();

@@ -4893,3 +4893,11 @@ Object.assign(window.I18N_X, {"ml": {"fr": {"페어링": "Accords", "술검색":
   U("2026년 12월 검색 기준", "2026年12月の検索時点", "As searched in December 2026", "Recherche de décembre 2026", "Ricerca di dicembre 2026", "2026年12月搜索结果");
   U("일본 현지 시세는 아래 링크에서 확인하세요", "日本の実勢価格は下のリンクで確認してください", "Check the Japanese market price via the links below", "Consultez le prix au Japon via les liens ci-dessous", "Controlla il prezzo in Giappone ai link qui sotto", "请通过下方链接查看日本市场价");
 })();
+
+/* v399: 음식 먼저 화면의 음주 주의 안내 */
+(() => {
+  const X = window.I18N_X;
+  const U = (ko, ja, en, fr, it, zh) => { X.ui.push([ko, ja, en]); X.ml.fr[ko] = fr; X.ml.it[ko] = it; X.ml.zh[ko] = zh; };
+  U("지나친 음주는 건강을 해쳐요.", "飲み過ぎは健康を害します。", "Drinking too much harms your health.", "L’abus d’alcool nuit à la santé.", "Bere troppo nuoce alla salute.", "过量饮酒有害健康。");
+  U("궁합 점수는 음식과 술의 어울림을 정리한 참고용이며, 음주를 권하는 것이 아니에요. 임신 중이거나 약을 드시는 중, 운전 전에는 마시지 마세요. 술을 마신 사람이 깨워도 반응이 없거나 숨이 느리고 불규칙하면 바로 119에 연락하세요.", "相性スコアは料理とお酒の合わせ方をまとめた参考値で、飲酒を勧めるものではありません。妊娠中、服薬中、運転前は飲まないでください。お酒を飲んだ人が呼びかけても反応しない、呼吸が遅い・不規則な場合は、すぐに救急(韓国では119)に連絡してください。", "Pairing scores are a reference for how food and drinks go together, not a recommendation to drink. Don’t drink if you are pregnant, taking medication or about to drive. If someone who has been drinking can’t be woken or is breathing slowly or irregularly, call emergency services (119 in Korea) right away.", "Les scores d’accord indiquent seulement comment plats et boissons se marient ; ils n’incitent pas à boire. Ne buvez pas si vous êtes enceinte, sous traitement ou avant de conduire. Si une personne ayant bu ne réagit pas ou respire lentement ou irrégulièrement, appelez immédiatement les secours (119 en Corée).", "I punteggi indicano solo come si abbinano cibi e bevande e non sono un invito a bere. Non bere in gravidanza, se assumi farmaci o prima di guidare. Se una persona che ha bevuto non reagisce o respira lentamente o in modo irregolare, chiama subito i soccorsi (119 in Corea).", "搭配分数仅供参考，说明菜品与酒是否相配，并非劝酒。怀孕、服药期间或开车前请勿饮酒。如果饮酒者叫不醒，或呼吸缓慢、不规则，请立即拨打急救电话（韩国为119）。");
+})();
