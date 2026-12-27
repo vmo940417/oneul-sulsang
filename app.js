@@ -1964,12 +1964,12 @@ function applyTheme() {
 }
 // v296: 설정도 메뉴만 보여 주고, 누르면 말풍선으로 펼침
 let SET_OPEN = null;
-const SET_IC = { "앱 사용법": "📖", "화면 언어": "🌐", "화면 스타일": "🎨", "아이콘 배지": "🔔", "데이터": "💾", "검색 팁": "💡", "친구에게 알리기": "📤" };
+const SET_IC = { "앱 사용법": "📖", "화면 언어": "🌐", "화면 스타일": "🎨", "아이콘 배지": "🔔", "데이터": "💾", "검색 팁": "💡" };
 function settingsTips(reopen) {
   const panels = [...view.querySelectorAll(":scope > .panel")]; if (!panels.length) return;
   const sum = (title, p) => title === "화면 언어" ? (p.querySelector("#langPick option:checked")?.textContent || "")
     : title === "화면 스타일" ? [p.querySelector(".stylepick.active")?.textContent, p.querySelector("#theme .chip.active")?.textContent].filter(Boolean).map((x) => x.trim()).join(" · ")
-    : title === "친구에게 알리기" ? "설치 페이지 링크 보내기" : title === "앱 사용법" ? "화면 사진으로 보는 기능 안내" : title === "데이터" ? `백업·복원 · 앱 버전 ${APP_VERSION}` : title === "검색 팁" ? "초성 · 일부 글자 · 섞어서" : title === "아이콘 배지" ? (store.get("badge", false) ? `켜짐 · 서둘러 마실 술 ${CELLAR.dueSummary().soon}병` : "꺼짐 — 서둘러 마실 술을 아이콘에 표시") : "";
+    : title === "앱 사용법" ? "화면 사진으로 보는 기능 안내" : title === "데이터" ? `백업·복원 · 앱 버전 ${APP_VERSION}` : title === "검색 팁" ? "초성 · 일부 글자 · 섞어서" : title === "아이콘 배지" ? (store.get("badge", false) ? `켜짐 · 서둘러 마실 술 ${CELLAR.dueSummary().soon}병` : "꺼짐 — 서둘러 마실 술을 아이콘에 표시") : "";
   const list = document.createElement("div"); list.className = "set-list";
   panels.forEach((p, i) => {
     const h = p.querySelector(":scope > h3"), title = h?.textContent.trim() || "";
@@ -1977,7 +1977,7 @@ function settingsTips(reopen) {
     row.innerHTML = `<span class="set-ic">${SET_IC[title] || "⚙️"}</span><span class="set-t"><b>${esc(t(title))}</b><small>${esc(sum(title, p))}</small></span><em>›</em>`;
     h?.remove(); p.remove(); p.classList.add("set-pane");
     const open = () => { SET_OPEN = title; openTip(row, (x) => { x.innerHTML = `<div class="gtip-h">${esc(t(title))}</div>`; x.appendChild(p); }, "wide set-tip"); loadFontPreviews?.(); };
-    row.onclick = p.dataset.share ? shareApp : p.dataset.go ? () => go(p.dataset.go) : () => (row.classList.contains("tip-open") ? (closeTip(), SET_OPEN = null) : open());   // v300: 사용법은 말풍선 대신 사진 페이지로
+    row.onclick = p.dataset.go ? () => go(p.dataset.go) : () => (row.classList.contains("tip-open") ? (closeTip(), SET_OPEN = null) : open());   // v300: 사용법은 말풍선 대신 사진 페이지로
     list.appendChild(row);
     if (reopen === title) row.__open = open;
   });
@@ -1986,13 +1986,6 @@ function settingsTips(reopen) {
   list.insertAdjacentHTML("afterend", `<footer class="safety setnote"><p><b>셀러 기록은 이 휴대폰에만 저장돼요.</b> <span>휴대폰을 바꾸거나 앱 데이터를 지우기 전에 백업 파일을 만들어 두세요.</span></p><p><button type="button" class="linklike" id="goBackup">백업하기</button> · <a href="privacy.html">개인정보처리방침</a></p></footer>`);
   $("#goBackup").onclick = (e) => { e.stopPropagation(); list.querySelector('[data-sp="데이터"]')?.click(); };
   [...list.children].find((r) => r.__open)?.__open();   // 같은 흐름에서 바로 다시 열어야 '뒤로' 기록이 흔들리지 않음
-}
-// v400: 친구에게 알리기 — 휴대폰 공유 창, 없으면 링크 복사
-async function shareApp() {
-  const url = new URL("install.html", location.href.split("#")[0]).href;
-  try { if (navigator.share) return await navigator.share({ title: t("오늘술상"), text: t("음식에 맞는 술을 골라 주는 앱, 오늘술상"), url }); }
-  catch (e) { if (e?.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(url); toast("링크를 복사했어요"); } catch { toast(url); }
 }
 function renderSettings() {
   const reopen = TIP?.isConnected ? SET_OPEN : new URLSearchParams(location.hash.split("?")[1] || "").get("open");   // v306: 셀러에서 설정 › 데이터로 바로   // v296: 말풍선 안에서 고르면 화면을 다시 그리므로, 같은 말풍선을 다시 연다
@@ -2036,7 +2029,6 @@ function renderSettings() {
       <h3>검색 팁</h3>
       <p>· 초성만: <b>ㅊㅇㅅ</b> → 참이슬, <b>ㅂㅂㄴ</b> → 발베니<br>· 일부 글자: <b>발베</b>, <b>맥캘</b><br>· 섞어서: <b>발ㅂ</b>, <b>참ㅇ</b><br>· 영어·일본어·중국어: <b>macallan</b>, <b>獺祭</b>, <b>茅台</b><br>· 없는 술은 Enter 또는 구글 추천어를 누르면 웹에서 정보를 모아 같은 형식으로 보여줍니다</p>
     </div>
-    <div class="panel" data-share="1"><h3>친구에게 알리기</h3></div>
     `;
   loadFontPreviews();
   $("#langPick").onchange = (e) => { const v = e.target.value; if (v && v !== LANG) { store.set("lang", v); location.reload(); } };
@@ -2103,7 +2095,7 @@ function renderHowto() {
 window.SulApp = { histX, kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v406";
+const APP_VERSION = "2026.12-v407";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;
