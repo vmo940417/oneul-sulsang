@@ -4901,3 +4901,16 @@ Object.assign(window.I18N_X, {"ml": {"fr": {"페어링": "Accords", "술검색":
   U("지나친 음주는 건강을 해쳐요.", "飲み過ぎは健康を害します。", "Drinking too much harms your health.", "L’abus d’alcool nuit à la santé.", "Bere troppo nuoce alla salute.", "过量饮酒有害健康。");
   U("궁합 점수는 음식과 술의 어울림을 정리한 참고용이며, 음주를 권하는 것이 아니에요. 임신 중이거나 약을 드시는 중, 운전 전에는 마시지 마세요. 술을 마신 사람이 깨워도 반응이 없거나 숨이 느리고 불규칙하면 바로 119에 연락하세요.", "相性スコアは料理とお酒の合わせ方をまとめた参考値で、飲酒を勧めるものではありません。妊娠中、服薬中、運転前は飲まないでください。お酒を飲んだ人が呼びかけても反応しない、呼吸が遅い・不規則な場合は、すぐに救急(韓国では119)に連絡してください。", "Pairing scores are a reference for how food and drinks go together, not a recommendation to drink. Don’t drink if you are pregnant, taking medication or about to drive. If someone who has been drinking can’t be woken or is breathing slowly or irregularly, call emergency services (119 in Korea) right away.", "Les scores d’accord indiquent seulement comment plats et boissons se marient ; ils n’incitent pas à boire. Ne buvez pas si vous êtes enceinte, sous traitement ou avant de conduire. Si une personne ayant bu ne réagit pas ou respire lentement ou irrégulièrement, appelez immédiatement les secours (119 en Corée).", "I punteggi indicano solo come si abbinano cibi e bevande e non sono un invito a bere. Non bere in gravidanza, se assumi farmaci o prima di guidare. Se una persona che ha bevuto non reagisce o respira lentamente o in modo irregolare, chiama subito i soccorsi (119 in Corea).", "搭配分数仅供参考，说明菜品与酒是否相配，并非劝酒。怀孕、服药期间或开车前请勿饮酒。如果饮酒者叫不醒，或呼吸缓慢、不规则，请立即拨打急救电话（韩国为119）。");
 })();
+
+/* v400: 설정 — 친구에게 알리기, 내 기록 안내 */
+(() => {
+  const X = window.I18N_X;
+  const U = (ko, ja, en, fr, it, zh) => { X.ui.push([ko, ja, en]); X.ml.fr[ko] = fr; X.ml.it[ko] = it; X.ml.zh[ko] = zh; };
+  U("친구에게 알리기", "友だちに知らせる", "Tell a friend", "Partager avec un ami", "Dillo a un amico", "告诉朋友");
+  U("설치 페이지 링크 보내기", "インストールページのリンクを送る", "Send the install page link", "Envoyer le lien d’installation", "Invia il link di installazione", "发送安装页面链接");
+  U("음식에 맞는 술을 골라 주는 앱, 오늘술상", "料理に合うお酒を選んでくれるアプリ「오늘술상」", "오늘술상 — an app that picks drinks to match your food", "오늘술상 — l’appli qui choisit la boisson selon le plat", "오늘술상 — l’app che sceglie cosa bere col cibo", "按菜配酒的应用：오늘술상");
+  U("링크를 복사했어요", "リンクをコピーしました", "Link copied", "Lien copié", "Link copiato", "链接已复制");
+  U("셀러 기록은 이 휴대폰에만 저장돼요.", "セラーの記録はこのスマホにだけ保存されます。", "Your cellar records are stored only on this phone.", "Les données de votre cave restent uniquement sur ce téléphone.", "I dati della cantina sono salvati solo su questo telefono.", "酒柜记录只保存在这部手机上。");
+  U("휴대폰을 바꾸거나 앱 데이터를 지우기 전에 백업 파일을 만들어 두세요.", "機種変更やアプリのデータ削除の前に、バックアップファイルを作っておいてください。", "Save a backup file before changing phones or clearing app data.", "Créez une sauvegarde avant de changer de téléphone ou d’effacer les données.", "Salva un backup prima di cambiare telefono o cancellare i dati.", "换手机或清除应用数据前，请先保存备份文件。");
+  U("백업하기", "バックアップする", "Back up", "Sauvegarder", "Fai il backup", "去备份");
+})();

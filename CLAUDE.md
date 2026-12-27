@@ -8,7 +8,7 @@
 - 배포 승인(사용자가 2026-12-26에 허락): 요청한 수정이 아래 두 검사를 모두 통과하면 따로 묻지 않고 `main`에 배포하고 결과를 알림. 배포 전 `git fetch`로 `main`이 앞서 있는지 확인하고, 다른 세션의 작업은 덮어쓰지 않음
 - 먼저 물어볼 때: 검사 실패, 다른 세션 작업과 충돌, 저장된 셀러 기록 등 사용자 데이터에 영향, 요청 범위를 넘는 변경. "배포하지 말고"라고 하면 작업 브랜치에만 올림
 - 배포 확인: `gh api "repos/vmo940417/oneul-sulsang/actions/runs?per_page=1"`
-- 앱 파일을 바꾸면 `sw.js`의 CACHE(`sulsang-v…`)와 `app.js`의 APP_VERSION 번호를 함께 올림 (현재 v399)
+- 앱 파일을 바꾸면 `sw.js`의 CACHE(`sulsang-v…`)와 `app.js`의 APP_VERSION 번호를 함께 올림 (현재 v400)
 - 새 스크립트·데이터 파일은 `index.html`과 `sw.js`의 SHELL 목록에 추가
 
 ## 검사 (저장소 루트에서 둘을 병렬 실행)

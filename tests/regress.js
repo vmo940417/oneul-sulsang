@@ -84,6 +84,10 @@ async function main() {
       await page.goto(BASE + "#/pair"); await page.waitForSelector(".safety");
       const sf = (await page.$eval(".safety", (x) => x.innerText)).replace(/\s+/g, " ");
       check("음식 먼저: 음주 주의 안내", sf.includes("지나친 음주") && sf.includes("119") && sf.includes("개인정보처리방침"), sf);
+      await page.goto(BASE + "#/settings"); await page.waitForSelector(".setnote");
+      await page.click("#goBackup"); await page.waitForSelector(".set-tip #bkSave", { timeout: 3000 }).catch(() => {});
+      const st = await page.evaluate(() => ({ bk: !!document.querySelector(".set-tip #bkSave"), share: !!document.querySelector('.set-row[data-sp="친구에게 알리기"]'), note: document.querySelector(".setnote").innerText }));
+      check("설정: 내 기록 안내의 백업하기와 친구에게 알리기", st.bk && st.share && st.note.includes("이 휴대폰에만"), JSON.stringify(st));
       const n = await page.evaluate(() => window.LIQUORS.filter((x) => x.price?.mk).length);
       check("가격: 확인가의 술 번호가 모두 있음", n === 164 && !errs.length, n + " " + errs.join());
       await ctx.close();
