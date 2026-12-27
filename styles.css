@@ -1230,6 +1230,8 @@ details.panel.fold[open] { background: color-mix(in srgb, var(--accent) 15%, var
 .d2-h .linkbtn { margin-left: auto; font-size: calc(13px * var(--fs)); }
 .d2-n { font-size: calc(13px * var(--fs)); font-weight: 500; color: var(--muted); }
 .d2-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* v402: '이런 음식은 어때요?'는 한국어에서 글자가 커도 한 줄 (긴 외국어 이름은 잘리지 않고 다음 줄로) */
+.d2-sec > .d2-chips > button { white-space: nowrap; padding-inline: 11px; font-size: min(calc(14px * var(--fs)), 4.4vw); }
 .d2-chips button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: calc(14px * var(--fs)); }
 .d2-row { display: flex; align-items: center; gap: 12px; width: 100%; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 16px; padding: 12px 14px; text-align: left; font: inherit; }
 .d2-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
