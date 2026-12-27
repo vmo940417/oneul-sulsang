@@ -317,6 +317,7 @@ function renderPair() {
       <section class="home-hero d2-hero ${food || catMode ? "compact" : ""}">
         <div class="d2-top"><span class="d2-eyebrow">${t("음식 먼저")}</span><button type="button" class="h2-gear" aria-label="설정">${document.querySelector("#setBtn svg")?.outerHTML || ""}</button></div>
         <h2 class="d2-title">오늘 뭐 드세요?</h2>
+        <p class="d2-sub">음식을 입력하면 어울리는 술을 점수 순으로 골라 드려요.</p>
         ${searchStack({ form: "pform", input: "pf", placeholder: t("음식 이름 검색"), value: food, acts: [
           { act: "voice", icon: ICO.mic, label: t("음성 검색") },
           { act: "cat", icon: ICO.grid, label: t("분류/상황별 검색") },

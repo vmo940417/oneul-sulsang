@@ -1211,7 +1211,10 @@ details.panel.fold[open] { background: color-mix(in srgb, var(--accent) 15%, var
 .d2-eyebrow { font-size: calc(13px * var(--fs)); font-weight: 700; color: var(--accent); }
 .d2-top .h2-gear { color: var(--muted); background: none; border: 0; padding: 6px; }
 .d2-title { font-family: var(--sans); font-size: calc(26px * var(--fs)); font-weight: 800; letter-spacing: -.02em; margin: 4px 0 14px; color: var(--ink); }
-.d2-hero.compact .d2-title { display: none; }
+.d2-hero.compact .d2-title, .d2-hero.compact .d2-sub { display: none; }
+/* v401: 음식 먼저 제목 아래 설명, 검색창과 간격 */
+.d2-sub { margin: 0 0 18px; color: var(--muted); font-size: calc(13px * var(--fs)); line-height: 1.55; word-break: keep-all; }
+.d2-title:has(+ .d2-sub) { margin-bottom: 8px; }
 .d2-hero .sstack { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .d2-hero .sstack > form, .d2-hero .sstack > .sug { grid-column: 1 / -1; }
 .d2-hero .searchbox { background: var(--paper); border: 1.5px solid var(--line); border-radius: 16px; box-shadow: none; }
