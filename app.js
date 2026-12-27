@@ -1947,9 +1947,10 @@ function loadFontPreviews() {
   addCss("font-previews", `https://fonts.googleapis.com/css2?${gfs}&text=${encodeURIComponent("가나Aa")}&display=swap`);
   FONTS.filter((f) => f.css).forEach((f) => addCss("font-" + f.k, f.css));
 }
+const fsPick = () => Math.min(store.get("fs", 0.8), 1.12);   // v398: 가장 큰 1.25는 없앰 — 골라 둔 사람은 1.12로
 function applyTheme() {
   const de = document.documentElement;
-  de.style.setProperty("--fs", String(+(store.get("fs", 0.8) * FS_BOOST).toFixed(3)));   // 설정 배율 × 전체 1.5배
+  de.style.setProperty("--fs", String(+(fsPick() * FS_BOOST).toFixed(3)));   // 설정 배율 × 전체 1.5배
   const st = store.get("style", "forest"), fo = store.get("font", "pretendard");
   if (st === "wine") de.removeAttribute("data-style"); else de.setAttribute("data-style", st);
   const f = fontOf(fo);
@@ -2002,7 +2003,7 @@ function renderSettings() {
       <div class="setlab">밝기</div>
       <div class="chips" id="theme" style="margin:0;padding:0">${[["system", "시스템 따라"], ["light", "라이트"], ["dark", "다크"]].map(([k, v]) => `<button class="chip ${store.get("theme", "system") === k ? "active" : ""}" data-t="${k}">${v}</button>`).join("")}</div>
       <div class="setlab">글자 크기</div>
-      <div class="chips" id="fsize" style="margin:0;padding:0">${[[0.67, "아주 작게"], [0.8, "작게"], [1, "보통"], [1.12, "크게"], [1.25, "아주 크게"]].map(([k, v]) => `<button class="chip ${store.get("fs", 0.8) === k ? "active" : ""}" data-fs="${k}">${v}</button>`).join("")}</div>
+      <div class="chips" id="fsize" style="margin:0;padding:0">${[[0.67, "작게"], [0.8, "보통"], [1, "크게"], [1.12, "아주 크게"]].map(([k, v]) => `<button class="chip ${fsPick() === k ? "active" : ""}" data-fs="${k}">${v}</button>`).join("")}</div>
       <p class="hint" style="margin:12px 0 0">고르는 즉시 앱 전체에 적용돼요. 와인·사케 등 술 종류별 색은 구분을 위해 그대로 둡니다.</p>
     </div>
     ${badgePanelHTML()}
@@ -2090,7 +2091,7 @@ function renderHowto() {
 window.SulApp = { histX, kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v397";
+const APP_VERSION = "2026.12-v398";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;
