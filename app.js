@@ -32,6 +32,7 @@ const store = {
   del(k) { try { localStorage.removeItem("sulsajeon." + k); } catch {} },
 };
 if (store.get("d2", true) === false) store.del("d2");   // v334: 디자인 시안 선택지 제거 — 예전에 '기존 디자인'을 고른 사람도 현재 디자인으로
+if (!store.get("font404", false)) { store.del("font"); store.set("font404", true); }   // v404: 글꼴을 오늘밥상과 같은 기본(Pretendard)으로 한 번 맞춤 — 이후 고른 글꼴은 유지
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden");
   t.onclick = () => t.classList.add("hidden");   // 눌러서 닫기
@@ -2102,7 +2103,7 @@ function renderHowto() {
 window.SulApp = { histX, kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v403";
+const APP_VERSION = "2026.12-v404";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;
