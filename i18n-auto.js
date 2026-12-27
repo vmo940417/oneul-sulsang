@@ -7,6 +7,12 @@
 (() => {
   if (!window.I18N || window.I18N.lang === "ko") return;
   const R = `
+순창|淳昌|Sunchang
+영양|英陽|Yeongyang
+상주|尚州|Sangju
+인천|仁川|Incheon
+전북|全北|Jeonbuk
+경북|慶北|Gyeongbuk
 시가|滋賀|Shiga
 청주|清州|Cheongju
 사쿠라|さくら|Sakura
@@ -961,6 +967,7 @@
 고슈|甲州|Koshu
 `;
   const S = `
+과하주|過夏酒|Gwahaju|过夏酒
 청주|清酒|Cheongju
 셰리 · 피노|シェリー · フィノ|Sherry · Fino
 금박 청주|金箔入り清酒|Sake with gold leaf
@@ -1592,6 +1599,15 @@
 생주(나마)|生酒|Namazake (unpasteurised)|生酒
 `;
   const P = `
+한영석발효연구소|ハン・ヨンソク発酵研究所|Han Young-seok Fermentation Lab
+송도향주조|ソンドヒャン酒造|Songdohyang Brewery
+수블가|スブルガ|Subeulga
+술아원|スルアウォン|Sulawon
+친구들의술|チングドゥレスル|Chingudeurui Sul
+발효공방1991|発酵工房1991|Fermentation Studio 1991
+주로|チュロ|Juro
+상주주조|尚州酒造|Sangju Brewery
+팔팔양조장|パルパル醸造場|Palpal Brewery
 롯데칠성음료|ロッテ七星飲料|Lotte Chilsung
 롯데칠성|ロッテ七星飲料|Lotte Chilsung
 롯데주류|ロッテ酒類|Lotte Liquor

@@ -4914,3 +4914,16 @@ Object.assign(window.I18N_X, {"ml": {"fr": {"페어링": "Accords", "술검색":
   U("휴대폰을 바꾸거나 앱 데이터를 지우기 전에 백업 파일을 만들어 두세요.", "機種変更やアプリのデータ削除の前に、バックアップファイルを作っておいてください。", "Save a backup file before changing phones or clearing app data.", "Créez une sauvegarde avant de changer de téléphone ou d’effacer les données.", "Salva un backup prima di cambiare telefono o cancellare i dati.", "换手机或清除应用数据前，请先保存备份文件。");
   U("백업하기", "バックアップする", "Back up", "Sauvegarder", "Fai il backup", "去备份");
 })();
+
+/* v408 */
+(() => {
+  const X = window.I18N_X;
+  const U = (ko, ja, en, fr, it, zh) => { X.ui.push([ko, ja, en]); X.ml.fr[ko] = fr; X.ml.it[ko] = it; X.ml.zh[ko] = zh; };
+  U("판매가 (2026.12 검색)", "販売価格（2026.12調べ）", "Retail price (checked Dec 2026)", "Prix de vente (vérifié déc. 2026)", "Prezzo di vendita (verificato dic. 2026)", "售价（2026年12月查询）");
+})();
+(() => {
+  const X = window.I18N_X;
+  const U = (ko, ja, en, fr, it, zh) => { X.ui.push([ko, ja, en]); X.ml.fr[ko] = fr; X.ml.it[ko] = it; X.ml.zh[ko] = zh; };
+  U("향온곡", "香醞麹", "Hyangon starter (nuruk)", "Ferment hyangon (nuruk)", "Starter hyangon (nuruk)", "香醞曲");
+  U("효모", "酵母", "Yeast", "Levures", "Lieviti", "酵母");
+})();

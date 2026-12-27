@@ -258,3 +258,26 @@
     ["카모시비토 쿠헤이지 베쓰아츠라에", "Kuheiji Betsuatsurae|醸し人九平次 別誂", "준마이 다이긴죠", 16, "일본", "아이치 나고야", "萬乗醸造", 120000, "야마다니시키", "sakeGinjo"],
   ]);
 })();
+
+/* v408: 프리미엄 막걸리·약주 14종 — 2026년 12월에 판매 페이지 검색으로 확인한 도수·국내 판매가. 평점·시음평은 없음.
+ * '한영석 청명주'와 '도한 청명주'는 같은 술로 보여 하나로 넣음 */
+(() => {
+  const { add } = window.BULK, P = window.PAIRING_PRESETS;
+  [
+    ["도한 청명주 (한영석)", "Dohan Cheongmyeongju", "약주", 13.8, "전북 정읍", "한영석발효연구소", 25800, "찹쌀/누룩"],
+    ["삼양춘 약주", "Samyangchun Yakju", "약주", 15, "인천", "송도향주조", 25000, "쌀/누룩"],
+    ["두두물물 약주", "Dudumulmul Yakju", "약주", 15, "—", "수블가", 24900, "찹쌀/멥쌀/누룩"],
+    ["풍정사계 하", "Pungjeong Sagye Summer", "약주 (과하주)", 18, "충북 청주", "화양", 43000, "찹쌀/향온곡"],
+    ["경성 과하주", "Gyeongseong Gwahaju", "약주 (과하주)", 20, "경기 여주", "술아원", 26900, ""],
+    ["지란지교 탁주", "Jiranjigyo Takju", "탁주", 13, "전북 순창", "친구들의술", 20000, "멥쌀/찹쌀/누룩"],
+    ["풍정사계 추", "Pungjeong Sagye Autumn", "탁주", 12, "충북 청주", "화양", 22000, "찹쌀/향온곡"],
+    ["은하수 별헤는밤", "Eunhasu Byeolheneunbam", "탁주", 12, "경북 영양", "발효공방1991", 20900, "쌀/누룩"],
+    ["나루 생막걸리 11.5", "Naru Saeng Makgeolli 11.5", "생막걸리", 11.5, "서울", "한강주조", 9900, "쌀"],
+    ["골목 막걸리 프리미엄 12", "Golmok Makgeolli Premium 12", "막걸리", 12, "충남 예산", "주로", 6900, "쌀/누룩/효모"],
+    ["술취한 원숭이", "Drunken Monkey Makgeolli", "탁주", 10.8, "경기 용인", "술샘", 8500, "쌀/홍국/누룩"],
+    ["너디 호프 드라이", "Nerdy Hope Dry", "막걸리", 5, "경북 상주", "상주주조", 9500, "찹쌀/누룩/효모"],
+    ["너디 호프 사워", "Nerdy Hope Sour", "막걸리", 5, "경북 상주", "상주주조", 10000, "찹쌀/바질/누룩"],
+    ["팔팔막걸리", "Palpal Makgeolli", "막걸리", 6, "경기 김포", "팔팔양조장", 5000, "쌀"],
+  ].forEach(([ko, en, style, abv, region, producer, krw, ing]) => add({ cat: "makgeolli", ko, en, ja: "", style, abv: `${abv}%`, country: "대한민국", region, producer,
+    price: { krw, seen: "2026.12" }, ingredients: ing ? ing.split("/").map((name) => ({ name })) : [], p: style.startsWith("약주") ? "yakju" : "makgeolli" }));
+})();

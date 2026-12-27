@@ -561,7 +561,7 @@ const usdBand = (u) => { if (!u) return ""; const d = 10 ** Math.max(0, Math.flo
 const refUSD = (it) => (KR ? (krwOf(it) || 0) / (fxRate("KRW") || 1400) || null : usdOf(it));   // 정렬·합계용 (화면에 보이는 값과 같은 기준)
 const priceLong = (it) => (KR ? krwBand(krwOf(it)) : usdBand(usdOf(it)));
 const priceShort = (it) => priceLong(it).replace("약 ", "");   // 좁은 칸용 (옆에 '추정'이라고 적혀 있음)
-const priceTag = (it) => (it.price?.basis === "직접 입력" ? "직접 입력" : KR && it.price?.krw ? "국내 추정" : it.price?.mk ? (it.price.mk.lo ? (it.price.mk.g ? "해외 시세" : "현지 시세") : "현지 정가") : "현지 추정");
+const priceTag = (it) => (it.price?.basis === "직접 입력" ? "직접 입력" : it.price?.seen ? "판매가 (2026.12 검색)" : KR && it.price?.krw ? "국내 추정" : it.price?.mk ? (it.price.mk.lo ? (it.price.mk.g ? "해외 시세" : "현지 시세") : "현지 정가") : "현지 추정");
 
 /* ───────── 라우팅 ───────── */
 // 탭 화면에서 검색어를 입력하기 시작하면 기록을 하나 쌓아 둔다 → 휴대폰 '뒤로'를 누르면 다른 탭으로 가지 않고 검색만 지워진다
@@ -2095,7 +2095,7 @@ function renderHowto() {
 window.SulApp = { histX, kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v407";
+const APP_VERSION = "2026.12-v408";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;
