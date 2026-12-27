@@ -17,12 +17,11 @@
     const foods = P.data.foods.filter((f) => f.cuisine !== "안주·디저트" || dayNo() % 3 === 0);
     const f = pick(foods, 1); if (!f) return "";
     const p = P.pickBottles(P.engine.pair(f.name_ko).results).main; if (!p) return "";
-    const why = p.r.reasons.find((x) => x.impact >= 0)?.text || "", it = p.it, href = `#/pair?f=${enc(f.name_ko)}&b=${enc(it.id)}`;
+    const it = p.it, href = `#/pair?f=${enc(f.name_ko)}&b=${enc(it.id)}`;
     return card("d-pair", "🍽 오늘의 페어링 추천", `
       <a class="d-main" href="${href}"><span class="dot cat-${esc(it.cat)}">${window.bottle(it.cat)}</span>
         <span><div class="d-sub">${esc(f.name_ko)} <span class="d-x">×</span></div><div class="d-title">${esc(A().nameOf(it))}</div>
           <div class="d-sub"><span>${esc(p.r.beverage.name_ko)}</span> · <span>궁합</span> ${p.r.score}</div></span></a>
-      ${why ? `<p class="d-why">✓ ${esc(why)}</p>` : ""}
       <p class="d-sub"><a href="${href}">자세히 보기 ›</a></p>`);
   }
 
