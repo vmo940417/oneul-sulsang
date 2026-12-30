@@ -211,7 +211,7 @@ function searchScored(q, limit = 50) {
   return res.sort((a, b) => b[0] - a[0] || (a[1].ko || "").localeCompare(b[1].ko || "", "ko")).slice(0, limit);
 }
 const search = (q, limit) => searchScored(q, limit).map((r) => r[1]);
-const findById = (id) => DB.find((x) => x.id === id);
+const findById = (id) => { const k = window.ID_ALIAS?.[id] || id; return DB.find((x) => x.id === k); };
 
 /* ───────── 이름으로 종류·품종 추론 ───────── */
 const GRAPES = [
@@ -2095,7 +2095,7 @@ function renderHowto() {
 window.SulApp = { histX, kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v409";
+const APP_VERSION = "2026.12-v410";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;

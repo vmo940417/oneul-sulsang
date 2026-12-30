@@ -89,7 +89,7 @@ async function main() {
       const st = await page.evaluate(() => ({ bk: !!document.querySelector(".set-tip #bkSave"), share: !!document.querySelector('.set-row[data-sp="친구에게 알리기"]'), note: document.querySelector(".setnote").innerText }));
       check("설정: 내 기록 안내의 백업하기, 친구에게 알리기 없음", st.bk && !st.share && st.note.includes("이 휴대폰에만"), JSON.stringify(st));
       const n = await page.evaluate(() => window.LIQUORS.filter((x) => x.price?.mk).length);
-      check("가격: 확인가의 술 번호가 모두 있음", n === 164 && !errs.length, n + " " + errs.join());
+      check("가격: 확인가의 술 번호가 모두 있음", n === 156 && !errs.length, n + " " + errs.join());
       await ctx.close();
     });
 
@@ -511,7 +511,8 @@ async function main() {
         return { n: L.length, cov, id: document.querySelector("#pane .tt").dataset.taste, bars: document.querySelectorAll("#pane .tt .p-bar").length, note: document.querySelector(".tt-n").textContent, serve: !!document.querySelector("#pane .serve"), sim, self: sim.includes(it.id), same: sim.every((i) => T.keyOf(L.find((x) => x.id === i)) === "merlot"),
           bad: L.filter((x) => x.cat === "sake" && T.keyOf(x) === "mugi" && !/보리/.test(x.style)).length + L.filter((x) => /마르텔/.test(x.ko) && x.cat === "cognac" && /VSOP|XO/.test(x.style) && !T.keyOf(x)).length + L.filter((x) => x.cat === "wine" && /화이트/.test(x.style) && T.of(x)?.k === "r").length + L.filter((x) => x.cat === "wine" && /레드/.test(x.style) && /chardonnay|sauvblanc|pinotgris|riesling/.test(T.keyOf(x) || "")).length,
           dup: Object.values(T.guides).filter((g) => g.a.some((a) => T.words[a]?.length !== 6)).length, noted: k("오퍼스 원") }; });
-      check("수록된 술의 수가 줄지 않음", r.n >= 16365, `${r.n}종`);
+      // v410: 중복 154건을 합쳐 16379 → 16225, 확인 시세 164 → 156 (지운 ID로 저장한 기록은 dedupe.js가 옮김)
+      check("수록된 술의 수가 줄지 않음", r.n >= 16225, `${r.n}종`);
       check("상세 개요: 품종의 맛 설명과 막대", r.id === "merlot" && r.bars === 5 && /일반적인 맛/.test(r.note) && r.serve, JSON.stringify([r.id, r.bars, r.serve]));
       check("맛 설명이 붙는 술 95% 이상, 잘못 붙은 술 없음", r.cov > 0.95 && !r.bad && !r.dup, `${(r.cov * 100).toFixed(1)}% · 오류 ${r.bad}`);
       check("비슷한 술: 같은 품종 4종, 자기 자신 제외", r.sim.length === 4 && r.same && !r.self, r.sim.join(","));
