@@ -1559,3 +1559,12 @@ a.d2-row { text-decoration: none; }
 [data-pane-of="search"][data-pane] { background: transparent !important; }
 .d-pair .d-main > span:nth-child(2) { flex: 1; min-width: 0; }
 .d-pair .d-main > span:nth-child(2) > .d-sub:first-child { margin: 0; font-weight: 700; color: var(--hi-ink); }
+
+/* v414: 포레스트 테마의 강조색을 황색 대신 중간 농도의 포레스트그린으로 */
+:root[data-style="forest"] { --hi: #a9d6b2; --hi-ink: #0f5a2a; --hi-line: #228b22; }
+@media (prefers-color-scheme: dark) { :root[data-style="forest"]:not([data-theme="light"]) { --hi: #24523a; --hi-ink: #a9e0bd; --hi-line: #4fae72; } }
+:root[data-style="forest"][data-theme="dark"] { --hi: #24523a; --hi-ink: #a9e0bd; --hi-line: #4fae72; }
+:root[data-style="forest"] .daily::before { background: var(--hi-line); }
+:root[data-style="forest"] .d-x { color: var(--hi-line); }
+:root[data-style="forest"] .pk { border-color: var(--hi-line); }
+:root[data-style="forest"] .item mark { background: linear-gradient(transparent 55%, var(--hi) 55%); }
