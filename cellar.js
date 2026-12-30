@@ -536,6 +536,33 @@ export function setupCellar(ctx) {
   const rkQ = (L) => L.reduce((s, b) => s + (b.qty || 0), 0);
   let LIST_G = [];
   const domCol = (L) => { const c = new Map(); for (const b of L) { const k = rackColor(b).join(); c.set(k, (c.get(k) || 0) + (b.qty || 1)); } return [...c.entries()].sort((a, b) => b[1] - a[1])[0][0].split(","); };
+  // v417: 입체 랙 — 한 칸 84×88, 한 줄 4칸(336). 소실점(168, 26)에 맞춰 칸과 병을 같은 원근으로 그린다. s = 원근 배율(1 앞 ~ 0.72 뒤)
+  const RK3 = { W: 84, H: 88, VX: 168, VY: 26, BACK: 0.72 };
+  const RACK_BOX = (() => {
+    const { H, VX, VY, BACK: b } = RK3, X = (x) => +(VX + (x - VX) * b).toFixed(1), Y = (y) => +(VY + (y - VY) * b).toFixed(1), W = VX * 2;
+    const l = X(0), r = X(W), t = Y(0), f = Y(H);
+    const plank = [1, 2, 3].map((i) => `<path d="M${i * 84} ${H}L${X(i * 84)} ${f}" stroke="#000" stroke-opacity=".13"/>`).join("");
+    return `<svg class="rk3-box" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="w-back" d="M${l} ${t}H${r}V${f}H${l}Z"/><path class="w-top" d="M0 0H${W}L${r} ${t}H${l}Z"/><path class="w-l" d="M0 0L${l} ${t}V${f}L0 ${H}Z"/><path class="w-r" d="M${W} 0L${r} ${t}V${f}L${W} ${H}Z"/><path class="w-floor" d="M0 ${H}L${l} ${f}H${r}L${W} ${H}Z"/>${plank}<path d="M${l} ${t}H${r}V${t + 13}H${l}Z" fill="#000" opacity=".14"/></svg>`;
+  })();
+  const mix = (hex, k, to) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k + to * (1 - k)).toString(16).padStart(2, "0")).join("");
+  function rackBottle3([body, cap], c) {
+    const { W, VX, VY, H } = RK3, R = 27, id = "r3" + Math.random().toString(36).slice(2, 7);
+    const cx = c * W + W / 2 - VX, cy = H - R - VY, ox = VX - c * W;                       // 병 축의 위치(소실점 기준)
+    const at = (s, r, fill, extra = "") => `<circle cx="${(ox + cx * s).toFixed(2)}" cy="${(VY + cy * s).toFixed(2)}" r="${(r * s).toFixed(2)}" fill="${fill}"${extra}/>`;
+    let g = "";
+    for (let s = 0.72; s < 0.821; s += 0.007) g += at(s, R, `url(#${id}b)`);               // 몸통
+    for (let i = 1; i <= 22; i++) { const k = i / 22; g += at(0.82 + 0.08 * k, 8 + (R - 8) * (1 + Math.cos(Math.PI * Math.pow(k, 1.25))) / 2, `url(#${id}b)`); }   // 어깨
+    for (let s = 0.9; s < 0.985; s += 0.006) g += at(s, 7.6, `url(#${id}c)`);            // 목(캡슐)
+    for (let s = 0.985; s < 1.0; s += 0.005) g += at(s, 9, `url(#${id}c)`);
+    const fx = ox + cx, fy = VY + cy, sx = ox + cx * 0.8, sy = VY + (H - VY) * 0.8, hx = ox + cx * 0.83, hy = VY + cy * 0.83;
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>
+      <linearGradient id="${id}b" x1=".25" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="${mix(body, 0.62, 255)}"/><stop offset=".38" stop-color="${body}"/><stop offset="1" stop-color="${mix(body, 0.48, 0)}"/></linearGradient>
+      <linearGradient id="${id}c" x1=".25" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="${mix(cap, 0.55, 255)}"/><stop offset=".45" stop-color="${cap}"/><stop offset="1" stop-color="${mix(cap, 0.55, 0)}"/></linearGradient>
+      <radialGradient id="${id}s"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="${sx.toFixed(1)}" cy="${(sy + 1).toFixed(1)}" rx="30" ry="8" fill="url(#${id}s)"/>
+      <g class="rk3-g">${g}<ellipse cx="${(hx - 10).toFixed(1)}" cy="${(hy - 12).toFixed(1)}" rx="6.5" ry="2.8" fill="#fff" opacity=".5" transform="rotate(-38 ${(hx - 10).toFixed(1)} ${(hy - 12).toFixed(1)})"/>
+      <circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="8.4" fill="${cap}"/><circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="8.4" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".9"/><circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="5.6" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width=".8"/><ellipse cx="${(fx - 2.6).toFixed(1)}" cy="${(fy - 3.2).toFixed(1)}" rx="2.8" ry="1.6" fill="#fff" opacity=".4"/></g></svg>`;
+  }
   function rackHTML(A) {
     let by = store.get("cellar.rk", "type"); if (!RACK_BY[by]) by = "type";
     const [, keyOf] = RACK_BY[by], m = new Map();
@@ -552,8 +579,9 @@ export function setupCellar(ctx) {
       const c = new Map(); for (const b of L) { const k = rackColor(b).join(); c.set(k, (c.get(k) || 0) + (b.qty || 1)); }
       return [...c.entries()].sort((a, b) => b[1] - a[1])[0][0].split(",");
     };
-    const body = `<div class="rk-rows big">${es.map(([k, L], i) => `<button class="rk-b" data-g="${i}" aria-label="${esc(k)}">${rackBottle(null, null, colOf(L))}<span class="rk-lab"><b>${esc(k)}</b> ${rkQ(L)}</span></button>`).join("")}</div>`;
-    return `${chips}<div class="rack">${body}</div>
+    const rows = []; for (let i = 0; i < es.length; i += 4) rows.push(es.slice(i, i + 4));
+    const body = rows.map((r, ri) => `<div class="rk3-row">${RACK_BOX}${r.map(([k, L], c) => `<button class="rk-b rk3-b" data-g="${ri * 4 + c}" aria-label="${esc(k)}">${rackBottle3(colOf(L), c)}<span class="rk-lab"><b>${esc(k)}</b> ${rkQ(L)}</span></button>`).join("")}</div>`).join("");
+    return `${chips}<div class="rack rk3${store.get("fs", 0.8) >= 1 || innerWidth < 400 || (window.SulApp?.LANG || "ko") !== "ko" ? " two" : ""}">${body}</div>
       <div class="rk-leg"><span>병을 누르면 말풍선이 열려요</span></div>`;
   }
   // 말풍선: 병 바로 아래에 띄운다. 바깥을 누르면 닫힘
