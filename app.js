@@ -1279,7 +1279,6 @@ function renderBrowse(cat) {
     </div>
     <div class="chips" id="sortChips" style="padding-top:0">${Object.entries(sorts).map(([k, v]) => `<button class="chip ${sort === k ? "active" : ""}" data-s="${k}">${v}</button>`).join("")}</div>
     ${FILTERS[sel] ? filterHTML(sel) : ""}
-    ${sel !== "all" ? `<p class="hint">평가 기준: ${CATS[sel].sources.join(" · ")}</p>` : ""}
     <div id="blist"></div>`;
   let items = DB.filter((x) => sel === "all" || x.cat === sel);
   if (FILTERS[sel]) items = items.filter((x) => FILTERS[sel].every((f) => { const v = store.get(`f_${sel}_${f.k}`, ""); return !v || [].concat(f.fn(x)).includes(v); }));
@@ -2098,7 +2097,7 @@ function renderHowto() {
 window.SulApp = { histX, kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v412";
+const APP_VERSION = "2026.12-v413";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;
