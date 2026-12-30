@@ -816,22 +816,24 @@ function renderRoute() {
 
 /* ───────── 공통 렌더 조각 ───────── */
 function topScore(it, priceFirst) {
-  if (priceFirst) { const p = priceShort(it); return `<div class="score est"><b>${esc(p || "—")}</b>${p ? priceTag(it) : "가격 정보 없음"}</div>`; }
+  if (priceFirst) { const p = priceShort(it); return `<div class="score est${it.price?.mk ? " mk" : ""}"><b>${esc(p || "—")}</b>${p ? priceTag(it) : "가격 정보 없음"}</div>`; }
   const r = (it.ratings || []).find((x) => /\d/.test(x.score));
   if (r) return `<div class="score"><b>${esc(r.score)}</b>${esc(r.src.split(" (")[0])}</div>`;
   const p = priceShort(it);
-  return p ? `<div class="score est"><b>${esc(p)}</b>${priceTag(it)}</div>` : "";
+  return p ? `<div class="score est${it.price?.mk ? " mk" : ""}"><b>${esc(p)}</b>${priceTag(it)}</div>` : "";
 }
 // 언어에 맞는 대표 이름과 나머지 이름
 const nameOf = (it) => (LANG === "ja" ? it.ja || it.en || it.ko : LANG === "zh" ? it.zh || it.en || it.ko : LANG === "ko" ? it.ko || it.en : it.en || it.ko);
 const altNames = (it) => [...new Set((LANG === "ko" ? [it.ko, it.en, it.ja || it.zh] : LANG === "ja" ? [it.en, it.ja] : []).filter((x) => x && x !== nameOf(it)))].join(" · ");
+// v412: 검색어와 같은 부분을 형광펜처럼 표시
+const markQ = (s, q) => { const i = q ? s.toLowerCase().indexOf(q.toLowerCase()) : -1; return i < 0 ? esc(s) : `${esc(s.slice(0, i))}<mark>${esc(s.slice(i, i + q.length))}</mark>${esc(s.slice(i + q.length))}`; };
 function itemRow(it, opt = {}) {
   const c = CATS[it.cat] || CATS.other;
   const v = window.AutoInfo?.(it) || it;   // 외국어 화면: 번역한 나라·스타일
   const sub2 = [c.ko, v.country, v.style, it.abv].filter((x) => !EMPTY(x)).join(" · ");
   return `<button class="item" data-id="${esc(it.id)}">
     <span class="dot cat-${esc(it.cat)}">${bottle(it.cat)}${labelThumb(it)}</span>
-    <span class="meta"><div class="name">${esc(nameOf(it))}${it.user || it.edited ? ' <small class="mine">내 정보</small>' : ""}</div>
+    <span class="meta"><div class="name">${markQ(nameOf(it), opt.q)}${it.user || it.edited ? ' <small class="mine">내 정보</small>' : ""}</div>
       ${altNames(it) ? `<div class="sub">${esc(altNames(it))}</div>` : ""}
       <div class="sub">${esc(sub2)}</div></span>
     ${topScore(it, opt.price)}</button>`;
@@ -1068,6 +1070,7 @@ function renderSearch(q) {
     <section class="home-hero d2-hero">
       <div class="d2-top"><span class="d2-eyebrow">${t("술 먼저")}</span><button type="button" class="h2-gear" aria-label="설정">${$("#setBtn svg")?.outerHTML || ""}</button></div>
       <h2 class="d2-title">오늘의 한잔은?</h2>
+      <p class="d2-sub">이름이나 라벨 사진으로 찾고 가격과 맛을 확인하세요.</p>
       ${searchStack({ form: "sform", input: "q", placeholder: t("술 이름 검색"), value: q, acts: [
         { act: "voice", icon: ICO.mic, label: t("음성 검색") },
         { act: "photo", icon: ICO.cam, label: t("사진 검색") },
@@ -1109,7 +1112,7 @@ function renderSearch(q) {
     out.innerHTML = `
       ${segTabs("search", [{ k: "db", label: "📚 수록된 술", n: r.length ? `${r.length}${r.length === 30 ? "+" : ""}` : 0 }, { k: "web", label: "🌐 웹에서 찾기" }], r.length ? "db" : "web")}
       <div data-pane-of="search" data-pane="db">
-        ${r.length ? `<div class="list">${r.map(itemRow).join("")}</div>` : `<p class="hint">수록된 ${DB.length.toLocaleString()}종 중에는 없어요. ‘웹에서 찾기’를 눌러 보세요.</p>`}
+        ${r.length ? `<div class="list">${r.map((x) => itemRow(x, { q: v })).join("")}</div>` : `<p class="hint">수록된 ${DB.length.toLocaleString()}종 중에는 없어요. ‘웹에서 찾기’를 눌러 보세요.</p>`}
       </div>
       <div data-pane-of="search" data-pane="web">
         <div id="sugBox" class="hidden"><div class="section-title">구글 추천 검색어</div><div class="sug" id="sugList"></div></div>
@@ -1202,13 +1205,13 @@ function drawHome2(out) {
   const keys = Object.keys(CATS).filter((k) => DB.some((x) => x.cat === k));
   out.innerHTML = `
     ${rq.length ? `<section class="d2-sec"><div class="d2-h">${t("최근 검색")}<button class="linkbtn" id="rqClear" type="button">${t("지우기")}</button></div><div class="d2-chips">${rq.map((q) => histX("rq", q, `<button type="button" data-rq="${esc(q)}">${esc(q)}</button>`)).join("")}</div></section>` : ""}
-    <section class="d2-sec"><button class="d2-row" id="cellarCta" type="button"><span class="d2-ic">${bottle("wine")}</span>
+    <section class="d2-sec"><button class="d2-row" id="cellarCta" type="button"><span class="d2-ic ic-wine">${bottle("wine")}</span>
       <span class="d2-rt"><b>${t("내 셀러")}</b><small>${due.total}${t("병")}${due.ready ? ` · ${t("시음 적기")} ${due.ready}` : ""}${due.past ? ` · ${t("정점 지남")} ${due.past}` : ""}</small></span><em>›</em></button></section>
     ${recentAll.length ? `<section class="d2-sec"><button class="d2-row" id="recRow" type="button"><span class="d2-ic"><svg viewBox="0 0 24 24" class="d2-svg"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
       <span class="d2-rt"><b>${t("최근 본 술")}</b><small>${esc(recentAll.slice(0, 2).map(nameOf).join(" · "))}</small></span><span class="d2-n">${recentAll.length}</span><em>›</em></button></section>` : ""}
     <section class="d2-sec"><div class="d2-h">${t("술 종류")}<span class="d2-n">${t("총")} ${DB.length.toLocaleString()}${t("종")}</span></div>
       <div class="d2-cats">${keys.map((k) => `<button class="d2-cat" data-cat="${k}"><span class="lt lt-${k}">${bottle(k)}</span><span class="d2-ct"><b>${LANG === "ko" ? CATS[k].ko.replace(/([&·])/g, "$1<wbr>") : CATS[k].ko}</b><small>${DB.filter((x) => x.cat === k).length.toLocaleString()}${t("종")}</small></span></button>`).join("")}</div></section>
-    <section class="d2-sec"><a class="d2-row" href="#/ranking/wine"><span class="d2-ic"><svg viewBox="0 0 24 24" class="d2-svg"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg></span>
+    <section class="d2-sec"><a class="d2-row" href="#/ranking/wine"><span class="d2-ic ic-gold"><svg viewBox="0 0 24 24" class="d2-svg"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg></span>
       <span class="d2-rt"><b>${t("랭킹")}</b><small>${t("공식 랭킹과 산지 이야기")}</small></span><em>›</em></a></section>`;
   window.Daily?.mount(out, "search");
   out.querySelectorAll(".d2-cat").forEach((x) => (x.onclick = () => go("#/browse/" + x.dataset.cat)));
@@ -2095,7 +2098,7 @@ function renderHowto() {
 window.SulApp = { histX, kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v411";
+const APP_VERSION = "2026.12-v412";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;

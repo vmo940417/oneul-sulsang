@@ -4927,3 +4927,10 @@ Object.assign(window.I18N_X, {"ml": {"fr": {"페어링": "Accords", "술검색":
   U("향온곡", "香醞麹", "Hyangon starter (nuruk)", "Ferment hyangon (nuruk)", "Starter hyangon (nuruk)", "香醞曲");
   U("효모", "酵母", "Yeast", "Levures", "Lieviti", "酵母");
 })();
+
+/* v412 */
+(() => {
+  const X = window.I18N_X;
+  const U = (ko, ja, en, fr, it, zh) => { X.ui.push([ko, ja, en]); X.ml.fr[ko] = fr; X.ml.it[ko] = it; X.ml.zh[ko] = zh; };
+  U("이름이나 라벨 사진으로 찾고 가격과 맛을 확인하세요.", "名前やラベル写真で探して、価格と味わいを確認できます。", "Search by name or label photo to see prices and taste.", "Cherchez par nom ou photo d'étiquette : prix et goût.", "Cerca per nome o foto dell'etichetta: prezzo e gusto.", "用名称或酒标照片搜索，查看价格和口味。");
+})();

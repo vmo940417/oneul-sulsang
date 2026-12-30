@@ -1510,3 +1510,52 @@ a.d2-row { text-decoration: none; }
 /* 어두운 화면에서는 그림색을 밝게 */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .d2-cats .d2-cat .lt svg * { fill: color-mix(in srgb, var(--c) 55%, #fff); } }
 :root[data-theme="dark"] .d2-cats .d2-cat .lt svg * { fill: color-mix(in srgb, var(--c) 55%, #fff); }
+
+/* ── v412: 강조색 — 버튼·아이콘은 금색, 점수는 채운 원, 가격과 술 종류는 색으로 구분 ── */
+:root { --hi: color-mix(in srgb, #eda92f 26%, var(--paper)); --hi-ink: color-mix(in srgb, var(--gold) 72%, #000); }
+:root[data-theme="dark"] { --hi-ink: var(--gold); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hi-ink: var(--gold); } }
+.cat-wine, .ic-wine { --c: #8e2f4b; } .cat-sake { --c: #3f6585; } .cat-whisky { --c: #a8701f; } .cat-cognac { --c: #8c4f33; }
+.cat-baijiu { --c: #a83a32; } .cat-makgeolli, .cat-soju { --c: #6f7a3f; } .cat-beer { --c: #b58b16; } .cat-other { --c: #62528f; }
+
+.d2-hero .sbtn { background: var(--hi); padding-block: 11px; }
+.d2-hero .sbtn i { color: var(--hi-ink); }
+.d2-hero .sbtn i svg { stroke-width: 2.1; }
+.d2-hero .searchbox svg { color: var(--accent); }
+.d2-ic { background: var(--hi); color: var(--hi-ink); }
+.d2-ic .d2-svg { stroke: var(--hi-ink); }
+.d2-ic.ic-wine { background: color-mix(in srgb, var(--c) 14%, var(--paper)); }
+.d2-ic.ic-wine .btl, .d2-ic.ic-wine .btl * { color: var(--c); fill: var(--c); }
+.d2-row .d2-n { font-weight: 700; color: var(--hi-ink); }
+.tabbar button.active { background: color-mix(in srgb, var(--accent) 18%, var(--paper)); }
+
+/* 목록: 술 종류 색 바탕에 병 그림, 겹치던 첫 글자는 뺌 */
+:root[data-d2="1"] :is(.item, .d-main) .dot[class*="cat-"] { width: 46px; height: 54px !important; aspect-ratio: auto; border-radius: 13px !important; -webkit-mask: none; mask: none;
+  background: color-mix(in srgb, var(--c) 15%, var(--paper)) !important; display: grid; place-items: center; }
+:root[data-d2="1"] :is(.item, .d-main) .dot[class*="cat-"]::after, :root[data-d2="1"] .item .dot[class*="cat-"] .lt { display: none; }
+:root[data-d2="1"] :is(.item, .d-main) .dot[class*="cat-"] > .btl { display: block; width: 32px; height: 40px; filter: none; }
+:root[data-d2="1"] :is(.item, .d-main) .dot[class*="cat-"] > .btl * { fill: var(--c); }
+:root[data-theme="dark"] :is(.item, .d-main) .dot[class*="cat-"] > .btl *, :root[data-theme="dark"] .d2-ic.ic-wine .btl * { fill: color-mix(in srgb, var(--c) 55%, #fff) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.item, .d-main) .dot[class*="cat-"] > .btl *, :root:not([data-theme="light"]) .d2-ic.ic-wine .btl * { fill: color-mix(in srgb, var(--c) 55%, #fff) !important; } }
+.item .score.est b { font-size: calc(15px * var(--fs)); font-weight: 800; color: var(--accent); }
+.item .score.est.mk b { color: var(--hi-ink); }
+.item mark { background: linear-gradient(transparent 55%, color-mix(in srgb, #f2b632 60%, transparent) 55%); color: inherit; }
+
+/* 점수: 85점 이상은 색을 채운 원 */
+.p-score.s-great:not(.inline) { background: var(--s-great); border-color: var(--s-great); color: var(--on-accent, #fff); }
+.p-score b { font-family: var(--sans); font-weight: 800; }
+.p-rank.top { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 4px; border-radius: 7px; background: var(--hi); color: var(--hi-ink); font-family: var(--sans); font-weight: 800; }
+
+/* 추천 1위 카드와 오늘의 추천 */
+.pk > .pk-eb { display: table; background: var(--accent); color: var(--on-accent, #fff); border-radius: 99px; padding: 4px 12px; margin-bottom: 12px; }
+.pk { border: 1.5px solid color-mix(in srgb, #eda92f 60%, var(--paper)); }
+.pk-price b { font-size: calc(17px * var(--fs)); color: var(--accent); }
+.pk-more { font-weight: 700; }
+.pk-band { display: table; color: var(--hi-ink); background: var(--hi); border-radius: 99px; padding: 1px 9px; margin-bottom: 3px; }
+.pk-acts .btn.ghost { background: var(--hi); }
+.d-eyebrow { background: var(--hi); color: var(--hi-ink); }
+.daily::before { background: var(--gold); opacity: 1; }
+.d-pair .d-main { justify-content: flex-start; }
+[data-pane-of="search"][data-pane] { background: transparent !important; }
+.d-pair .d-main > span:nth-child(2) { flex: 1; min-width: 0; }
+.d-pair .d-main > span:nth-child(2) > .d-sub:first-child { margin: 0; font-weight: 700; color: var(--hi-ink); }

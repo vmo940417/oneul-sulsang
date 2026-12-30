@@ -21,7 +21,8 @@
     return card("d-pair", "🍽 오늘의 페어링 추천", `
       <a class="d-main" href="${href}"><span class="dot cat-${esc(it.cat)}">${window.bottle(it.cat)}</span>
         <span><div class="d-sub">${esc(f.name_ko)} <span class="d-x">×</span></div><div class="d-title">${esc(A().nameOf(it))}</div>
-          <div class="d-sub"><span>${esc(p.r.beverage.name_ko)}</span> · <span>궁합</span> ${p.r.score}</div></span></a>
+          <div class="d-sub"><span>${esc(p.r.beverage.name_ko)}</span></div></span>
+        <span class="p-score ${p.r.score >= 85 ? "s-great" : p.r.score >= 70 ? "s-good" : "s-ok"}"><b>${p.r.score}</b>점</span></a>
       <p class="d-sub"><a href="${href}">자세히 보기 ›</a></p>`);
   }
 

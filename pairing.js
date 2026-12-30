@@ -633,7 +633,7 @@ function renderPair() {
     const b = r.beverage, n = productsOf(b.id).length, why = topReason(r.reasons, r.score);
     return `<a class="item p-row" href="#/style/${enc(b.id)}?f=${enc(foodName)}">
       <span class="dot cat-${catOf(b)}">${window.bottle(catOf(b))}${A().labelThumb({ cat: catOf(b), ko: b.name_ko, en: b.name_en })}</span>
-      <span class="meta"><div class="name"><span class="p-rank">${rank}</span>${esc(b.name_ko)}</div>
+      <span class="meta"><div class="name"><span class="p-rank${rank <= 3 ? " top" : ""}">${rank}</span>${esc(b.name_ko)}</div>
         <div class="sub">${esc(TYPE_LABEL[b.type])} · ${esc(b.category)} · ${b.abv}%${n ? ` · 수록 ${n}종` : ""}</div>
         ${why ? `<div class="sub p-why ${why.impact >= 0 ? "plus" : "minus"}">${why.impact >= 0 ? "✓" : "✗"} ${esc(why.text)}</div>` : ""}</span>
       <span class="p-score ${scoreClass(r.score)}"><b>${r.score}</b>점</span></a>`;
