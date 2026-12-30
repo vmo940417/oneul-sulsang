@@ -1594,3 +1594,9 @@ a.d2-row { text-decoration: none; }
 .rk3.two .rk3-row::after { height: calc(32px * var(--fs) + 14px); }
 .rk3.two .rk-lab { height: calc(32px * var(--fs) + 4px); line-height: calc(16px * var(--fs)); padding-top: 2px; text-align: center; }
 .rk3.two .rk-lab b { display: block; font-size: min(calc(11.5px * var(--fs)), 11.5px); letter-spacing: -.06em; overflow: hidden; text-overflow: ellipsis; }
+/* v418: 이름표 바탕 없이 나무에 새긴 글씨로 */
+.rk3 { --lab: #2b1809; --lab-hi: rgba(255,236,205,.55); }
+.rk3 .rk3-b .rk-lab { padding-left: 0; padding-right: 0; background: none; box-shadow: none; border-radius: 0; color: var(--lab); text-shadow: 0 1px 0 var(--lab-hi); }
+.rk3 .rk3-b .rk-lab b { color: inherit; font-weight: 800; }
+:root[data-theme="dark"] .rk3 { --lab: #fbe9cc; --lab-hi: rgba(0,0,0,.55); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rk3 { --lab: #fbe9cc; --lab-hi: rgba(0,0,0,.55); } }
