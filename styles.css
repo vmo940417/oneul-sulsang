@@ -480,18 +480,6 @@ h1, h2, h3, .panel h3, .section-title, .hero h2, .sheet-h, .lgh b, .dgh b { lett
 :root[data-font="suit"] { --sans: "SUIT Variable", SUIT, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; --serif: var(--sans); }
 :root[data-font="serif"] { --serif: "Noto Serif KR", "Nanum Myeongjo", serif; }
 /* 설정 — 화면 스타일 고르기 */
-.stylegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
-.stylepick { border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 14px; padding: 8px 8px 9px; text-align: left; font: inherit; font-size: calc(13px * var(--fs)); }
-.stylepick { display: flex; flex-direction: column; justify-content: flex-start; }
-.stylepick i { display: block; height: 34px; border-radius: 9px; margin-bottom: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
-.stylepick.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); font-weight: 700; }
-.fontpick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.fontpick button { border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 14px; padding: 10px 6px; font-size: calc(13px * var(--fs)); }
-.fontpick button b { display: block; font-size: calc(22px * var(--fs)); margin-bottom: 4px; font-weight: 700; line-height: 1.2; }
-.fontpick button small { display: block; color: var(--muted); font-size: calc(11.5px * var(--fs)); margin-top: 1px; }
-.fontgrp { font-size: calc(12px * var(--fs)); color: var(--muted); margin: 10px 2px 6px; }
-.fontpick + .fontgrp { margin-top: 12px; }
-.fontpick button.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 .setlab { font-size: calc(13px * var(--fs)); color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
 .setlab:first-of-type { margin-top: 2px; }
 :root[data-style] .pair-hero, :root[data-style] .home-hero, :root[data-style] .cellar-hero.cat-wine { background: var(--g-hero); }
@@ -745,13 +733,11 @@ body { background: transparent; }
     repeating-linear-gradient(0deg, rgba(0,0,0,.045) 0 1px, transparent 1px 22px), repeating-linear-gradient(90deg, rgba(0,0,0,.03) 0 1px, transparent 1px 46px); }
 
 /* 글자 1.5배에 맞춘 배치 보정 */
-.fontpick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.fontpick button, .stylepick { min-width: 0; overflow-wrap: anywhere; }
 .item .name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
 .item .meta { min-width: 0; }
 
 /* 설정의 선택 칩은 넘치면 줄바꿈 */
-#fsize, #theme, #langPick, #gOn { flex-wrap: wrap; overflow: visible; }
+#langPick, #gOn { flex-wrap: wrap; overflow: visible; }
 
 /* 음식 먼저 탭의 후보 목록도 검색창 바로 아래에 겹쳐 뜨게 */
 .pair-hero .sug.ac { position: absolute; margin-top: 0; z-index: 30; }
@@ -1569,3 +1555,12 @@ a.d2-row { text-decoration: none; }
 :root[data-style="forest"] .pk { border-color: var(--hi-line); }
 :root[data-style="forest"] .item mark { background: linear-gradient(transparent 55%, color-mix(in srgb, var(--hi-line) 38%, transparent) 55%); }
 :root[data-style="forest"] :is(.d2-hero .sbtn, .pk-acts .btn.ghost) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hi-line) 38%, transparent); }
+
+/* v416: 설정 › 화면 스타일 — 한 줄에 하나씩, 누르면 고르기 (오늘밥상·오늘찻상과 같은 모양) */
+.setsel { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; font-size: calc(15px * var(--fs)); color: var(--ink); }
+.setsel b { flex: none; font-weight: 700; }
+.setsel-p { position: relative; min-width: 0; }
+.setsel select { appearance: none; -webkit-appearance: none; field-sizing: content; max-width: 100%; font: inherit; font-weight: 700; color: var(--accent); background: var(--paper);
+  border: 1px solid var(--line); border-radius: 99px; padding: 9px 36px 9px 16px; min-height: 42px; text-overflow: ellipsis; }
+.setsel-p::after { content: ""; position: absolute; right: 17px; top: 50%; width: 7px; height: 7px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.setsel select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

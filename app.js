@@ -1908,11 +1908,9 @@ function renderRanking(cat) {
 
 /* ───────── 설정 ───────── */
 // 견본: 왼쪽 = 대표색(상단 큰 카드 색), 오른쪽 = 앱 배경색 — 7종 모두 같은 형식
-const sw = (hero, bg) => `${hero} left/55% 100% no-repeat, ${bg}`;
-const STYLES_UI = [["wine", "와인 레드", sw("linear-gradient(140deg,#4a0d22,#7a1f3d 55%,#a3385a)", "#f7f2ea")], ["navy", "미드나잇 네이비", sw("linear-gradient(140deg,#0f2340,#1f3f6e 55%,#3f6aa3)", "#f3f5f8")],
-  ["forest", "포레스트 그린", sw("linear-gradient(140deg,#0f2a1f,#24503b 55%,#4f8a68)", "#f2f5f0")], ["champagne", "샴페인 골드", sw("linear-gradient(140deg,#4a3712,#8a6a2a 55%,#c9a35a)", "#faf6ee")],
-  ["mono", "모노 미니멀", sw("linear-gradient(140deg,#111,#2b2b2b 55%,#4a4a4a)", "#f4f4f4")],
-  ["portal", "그린 포털 (네이버풍)", sw("linear-gradient(#03c75a,#03c75a)", "#f5f6f7")], ["clean", "클린 화이트 (구글풍)", sw("linear-gradient(#1a73e8,#1a73e8)", "#ffffff")]];
+const STYLES_UI = [["wine", "와인 레드"], ["navy", "미드나잇 네이비"], ["forest", "포레스트 그린"], ["champagne", "샴페인 골드"], ["mono", "모노 미니멀"], ["portal", "그린 포털 (네이버풍)"], ["clean", "클린 화이트 (구글풍)"]];
+const THEMES_UI = [["system", "시스템 따라"], ["light", "라이트"], ["dark", "다크"]];
+const FS_UI = [[0.67, "작게"], [0.8, "보통"], [1, "크게"], [1.12, "아주 크게"]];
 // 글꼴: body = 본문(--sans), head = 제목(--serif, 없으면 본문과 같게). gf = Google Fonts 패밀리 지정, css = 그 밖의 CSS 주소
 const FB = `-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
 const PRET = `"Pretendard Variable", Pretendard, ${FB}`;
@@ -1944,12 +1942,6 @@ function loadFontCss(k) {
   if (f.css) addCss("font-" + f.k, f.css);
   if (f.gf) addCss("font-" + f.k, `https://fonts.googleapis.com/css2?family=${f.gf}&display=swap`);
 }
-// 설정 화면 미리보기: 카드에 쓰는 글자('가나Aa')만 받아 가볍게
-function loadFontPreviews() {
-  const gfs = FONTS.filter((f) => f.gf).map((f) => "family=" + f.gf.split(":")[0]).join("&");
-  addCss("font-previews", `https://fonts.googleapis.com/css2?${gfs}&text=${encodeURIComponent("가나Aa")}&display=swap`);
-  FONTS.filter((f) => f.css).forEach((f) => addCss("font-" + f.k, f.css));
-}
 const fsPick = () => Math.min(store.get("fs", 0.8), 1.12);   // v398: 가장 큰 1.25는 없앰 — 골라 둔 사람은 1.12로
 function applyTheme() {
   const de = document.documentElement;
@@ -1970,7 +1962,7 @@ const SET_IC = { "앱 사용법": "📖", "화면 언어": "🌐", "화면 스�
 function settingsTips(reopen) {
   const panels = [...view.querySelectorAll(":scope > .panel")]; if (!panels.length) return;
   const sum = (title, p) => title === "화면 언어" ? (p.querySelector("#langPick option:checked")?.textContent || "")
-    : title === "화면 스타일" ? [p.querySelector(".stylepick.active")?.textContent, p.querySelector("#theme .chip.active")?.textContent].filter(Boolean).map((x) => x.trim()).join(" · ")
+    : title === "화면 스타일" ? ["style", "theme"].map((k) => t(p.querySelector(`[data-ui=${k}] option:checked`)?.textContent || "")).filter(Boolean).join(" · ")
     : title === "앱 사용법" ? "화면 사진으로 보는 기능 안내" : title === "데이터" ? `백업·복원 · 앱 버전 ${APP_VERSION}` : title === "검색 팁" ? "초성 · 일부 글자 · 섞어서" : title === "아이콘 배지" ? (store.get("badge", false) ? `켜짐 · 서둘러 마실 술 ${CELLAR.dueSummary().soon}병` : "꺼짐 — 서둘러 마실 술을 아이콘에 표시") : "";
   const list = document.createElement("div"); list.className = "set-list";
   panels.forEach((p, i) => {
@@ -1978,7 +1970,7 @@ function settingsTips(reopen) {
     const row = document.createElement("button"); row.type = "button"; row.className = "set-row"; row.dataset.sp = title;
     row.innerHTML = `<span class="set-ic">${SET_IC[title] || "⚙️"}</span><span class="set-t"><b>${esc(t(title))}</b><small>${esc(sum(title, p))}</small></span><em>›</em>`;
     h?.remove(); p.remove(); p.classList.add("set-pane");
-    const open = () => { SET_OPEN = title; openTip(row, (x) => { x.innerHTML = `<div class="gtip-h">${esc(t(title))}</div>`; x.appendChild(p); }, "wide set-tip"); loadFontPreviews?.(); };
+    const open = () => { SET_OPEN = title; openTip(row, (x) => { x.innerHTML = `<div class="gtip-h">${esc(t(title))}</div>`; x.appendChild(p); }, "wide set-tip"); };
     row.onclick = p.dataset.go ? () => go(p.dataset.go) : () => (row.classList.contains("tip-open") ? (closeTip(), SET_OPEN = null) : open());   // v300: 사용법은 말풍선 대신 사진 페이지로
     list.appendChild(row);
     if (reopen === title) row.__open = open;
@@ -1993,6 +1985,7 @@ function renderSettings() {
   const reopen = TIP?.isConnected ? SET_OPEN : new URLSearchParams(location.hash.split("?")[1] || "").get("open");   // v306: 셀러에서 설정 › 데이터로 바로   // v296: 말풍선 안에서 고르면 화면을 다시 그리므로, 같은 말풍선을 다시 연다
   setChrome("settings", "설정");
   const g = cseCfg();
+  const opts = (list, cur) => list.map(([k, v]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${v}</option>`).join("");
   const nEdit = Object.keys(store.get("edits", {})).length, nUser = Object.keys(store.get("useritems", {})).length;
   view.innerHTML = `
     <div class="panel" data-go="#/howto"><h3>앱 사용법</h3></div>
@@ -2002,15 +1995,13 @@ function renderSettings() {
     </div>
     <div class="panel">
       <h3>화면 스타일</h3>
-      <div class="setlab">색 테마</div>
-      <div class="stylegrid" id="stylePick">${STYLES_UI.map(([k, v, g]) => `<button class="stylepick ${store.get("style", "forest") === k ? "active" : ""}" data-st="${k}"><i style="background:${g}"></i>${v}</button>`).join("")}</div>
-      <div class="setlab">글꼴</div>
-      ${["고딕", "명조", "개성"].map((g) => `<div class="fontgrp">${g === "개성" ? "개성 (제목·손글씨)" : g}</div><div class="fontpick" id="fontPick-${g}">${FONTS.filter((f) => f.g === g).map((f) => `<button class="${fontOf(store.get("font", "pretendard")).k === f.k ? "active" : ""}" data-fo="${f.k}"><b style="font-family:${esc(f.head || f.body)}">가나Aa</b>${esc(f.n)}<small>${esc(f.d)}</small></button>`).join("")}</div>`).join("")}
-      <div class="setlab">밝기</div>
-      <div class="chips" id="theme" style="margin:0;padding:0">${[["system", "시스템 따라"], ["light", "라이트"], ["dark", "다크"]].map(([k, v]) => `<button class="chip ${store.get("theme", "system") === k ? "active" : ""}" data-t="${k}">${v}</button>`).join("")}</div>
-      <div class="setlab">글자 크기</div>
-      <div class="chips" id="fsize" style="margin:0;padding:0">${[[0.67, "작게"], [0.8, "보통"], [1, "크게"], [1.12, "아주 크게"]].map(([k, v]) => `<button class="chip ${fsPick() === k ? "active" : ""}" data-fs="${k}">${v}</button>`).join("")}</div>
-      <p class="hint" style="margin:12px 0 0">고르는 즉시 앱 전체에 적용돼요. 와인·사케 등 술 종류별 색은 구분을 위해 그대로 둡니다.</p>
+      ${[
+        ["style", "색 테마", opts(STYLES_UI, store.get("style", "forest"))],
+        ["theme", "밝기", opts(THEMES_UI, store.get("theme", "system"))],
+        ["fs", "글자 크기", opts(FS_UI, fsPick())],
+        ["font", "글꼴", ["고딕", "명조", "개성"].map((g) => `<optgroup label="${esc(t(g === "개성" ? "개성 (제목·손글씨)" : g))}">${opts(FONTS.filter((f) => f.g === g).map((f) => [f.k, f.n]), fontOf(store.get("font", "pretendard")).k)}</optgroup>`).join("")],
+      ].map(([k, l, o]) => `<label class="setsel"><b>${l}</b><span class="setsel-p"><select data-ui="${k}">${o}</select></span></label>`).join("")}
+      <p class="hint" style="margin:12px 0 0">고르는 즉시 앱 전체에 적용돼요.</p>
     </div>
     ${badgePanelHTML()}
     <div class="panel">
@@ -2032,12 +2023,8 @@ function renderSettings() {
       <p>· 초성만: <b>ㅊㅇㅅ</b> → 참이슬, <b>ㅂㅂㄴ</b> → 발베니<br>· 일부 글자: <b>발베</b>, <b>맥캘</b><br>· 섞어서: <b>발ㅂ</b>, <b>참ㅇ</b><br>· 영어·일본어·중국어: <b>macallan</b>, <b>獺祭</b>, <b>茅台</b><br>· 없는 술은 Enter 또는 구글 추천어를 누르면 웹에서 정보를 모아 같은 형식으로 보여줍니다</p>
     </div>
     `;
-  loadFontPreviews();
   $("#langPick").onchange = (e) => { const v = e.target.value; if (v && v !== LANG) { store.set("lang", v); location.reload(); } };
-  $("#stylePick").onclick = (e) => { const b = e.target.closest("[data-st]"); if (b) { store.set("style", b.dataset.st); applyTheme(); renderSettings(); } };
-  view.querySelectorAll(".fontpick").forEach((el) => (el.onclick = (e) => { const b = e.target.closest("[data-fo]"); if (b) { store.set("font", b.dataset.fo); applyTheme(); renderSettings(); } }));
-  $("#fsize").onclick = (e) => { const b = e.target.closest("[data-fs]"); if (b) { store.set("fs", +b.dataset.fs); applyTheme(); renderSettings(); fitTabbar(); } };
-  $("#theme").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) { store.set("theme", b.dataset.t); renderSettings(); applyTheme(); } };
+  view.querySelectorAll("[data-ui]").forEach((el) => (el.onchange = () => { const k = el.dataset.ui; store.set(k, k === "fs" ? +el.value : el.value); applyTheme(); renderSettings(); if (k === "fs") fitTabbar(); }));
   $("#badgePick").onclick = (e) => { const b = e.target.closest("[data-b]"); if (b) setBadge(b.dataset.b === "1"); };
   $("#bkSave").onclick = () => CELLAR.exportAll();
   $("#bkCsv").onclick = () => CELLAR.exportCSV();
@@ -2097,7 +2084,7 @@ function renderHowto() {
 window.SulApp = { histX, kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v415";
+const APP_VERSION = "2026.12-v416";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;

@@ -4934,3 +4934,10 @@ Object.assign(window.I18N_X, {"ml": {"fr": {"페어링": "Accords", "술검색":
   const U = (ko, ja, en, fr, it, zh) => { X.ui.push([ko, ja, en]); X.ml.fr[ko] = fr; X.ml.it[ko] = it; X.ml.zh[ko] = zh; };
   U("이름이나 라벨 사진으로 찾고 가격과 맛을 확인하세요.", "名前やラベル写真で探して、価格と味わいを確認できます。", "Search by name or label photo to see prices and taste.", "Cherchez par nom ou photo d'étiquette : prix et goût.", "Cerca per nome o foto dell'etichetta: prezzo e gusto.", "用名称或酒标照片搜索，查看价格和口味。");
 })();
+
+/* v416 */
+(() => {
+  const X = window.I18N_X;
+  const U = (ko, ja, en, fr, it, zh) => { X.ui.push([ko, ja, en]); X.ml.fr[ko] = fr; X.ml.it[ko] = it; X.ml.zh[ko] = zh; };
+  U("고르는 즉시 앱 전체에 적용돼요.", "選ぶとすぐアプリ全体に反映されます。", "Applied across the app right away.", "Appliqué immédiatement à toute l'application.", "Applicato subito a tutta l'app.", "选择后立即应用到整个应用。");
+})();
