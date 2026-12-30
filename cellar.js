@@ -693,7 +693,7 @@ export function setupCellar(ctx) {
       <div class="panel" data-pane-of="cellar" data-pane="pair"><h3>페어링 검색</h3><p class="hint" style="margin:0 0 10px">음식을 고르면 내 셀러에 있는 술 중에서만 어울리는 병을 점수 순으로 골라 드려요</p>
         ${SA().searchStack({ form: "pfForm", input: "pfQ", placeholder: SA().t("단어로 검색 (광어회, 마라탕)"), value: store.get("cellar.pq", ""), acts: [
           { act: "voice", icon: SA().ICO.mic, label: SA().t("음성으로 검색"), sub: SA().t("음식 이름을 말해 보세요") },
-          { act: "cat", icon: SA().ICO.grid, label: SA().t("분류/상황별 검색"), sub: SA().t("한식·중식 등 분류나 하이볼·혼술 등 상황에서 골라요") },
+          { act: "cat", icon: SA().ICO.grid, label: SA().t("분류/상황별 검색"), sub: SA().t("한식·중식 등 분류나 혼술·해장 등 상황에서 골라요") },
         ] })}
         <div id="pcats"></div>
         <div id="pick"></div></div>

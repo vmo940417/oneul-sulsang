@@ -354,7 +354,7 @@
   A("상황", "Occasion", "Occasione", "场景");
   A("상황을 고르면 어울리는 음식이 나와요", "Choisissez une occasion pour voir les plats adaptés", "Scegli un'occasione per vedere i piatti adatti", "选择场景即可看到合适的菜品");
   A("분류/상황별 검색", "Catégorie / occasion", "Categoria / occasione", "分类/场景搜索");
-  A("한식·중식 등 분류나 하이볼·혼술 등 상황에서 골라요", "Parcourez par cuisine ou par occasion (highball, en solo…)", "Sfoglia per cucina o per occasione (highball, da soli…)", "按菜系或场景(嗨棒、独酌等)挑选");
+  A("한식·중식 등 분류나 혼술·해장 등 상황에서 골라요", "Parcourez par cuisine ou par occasion (en solo, lendemain…)", "Sfoglia per cucina o per occasione (da soli, post-sbornia…)", "按菜系或场景(独酌、解酒等)挑选");
   A("비스킷 앤 그레이비", "Biscuits à la sauce gravy", "Biscotti con salsa gravy", "美式饼干配肉汁");
   A("콘브레드", "Pain de maïs", "Pane di mais", "玉米面包");
   A("바비큐 치킨", "Poulet barbecue", "Pollo alla griglia BBQ", "美式烧烤鸡");
