@@ -186,3 +186,6 @@
   move("recentAt", keys);
   move("edits", keys);
 })();
+
+/* v411: Harlan 표기를 '할란'으로 — 예전 표기로도 검색되게 */
+for (const it of window.LIQUORS) if (/^할란 /.test(it.ko)) it.aliases = [...(it.aliases || []), it.ko.replace(/^할란/, "하를란")];

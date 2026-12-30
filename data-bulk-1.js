@@ -135,7 +135,7 @@
     ["르 팽", "Le Pin", "레드 · 포므롤", 14, "프랑스", "보르도 포므롤", "Famille Thienpont", 5000000, "Merlot"],
     ["오퍼스 원 오버추어", "Overture by Opus One", "레드 · 나파 블렌드", 14.5, "미국", "나파 밸리", "Opus One Winery", 250000, "Cabernet Sauvignon/Merlot/Cabernet Franc"],
     ["스크리밍 이글", "Screaming Eagle Cabernet Sauvignon", "레드 · 컬트 와인", 14.5, "미국", "나파 밸리 오크빌", "Screaming Eagle", 6000000, "Cabernet Sauvignon"],
-    ["하를란 에스테이트", "Harlan Estate", "레드 · 컬트 와인", 14.5, "미국", "나파 밸리 오크빌", "Harlan Estate", 1500000, BDX],
+    ["할란 에스테이트", "Harlan Estate", "레드 · 컬트 와인", 14.5, "미국", "나파 밸리 오크빌", "Harlan Estate", 1500000, BDX],
     ["조셉 펠프스 인시그니아", "Joseph Phelps Insignia", "레드 · 나파 블렌드", 14.5, "미국", "나파 밸리", "Joseph Phelps", 450000, "Cabernet Sauvignon/Petit Verdot/Malbec"],
     ["스택스 립 아르테미스", "Stag's Leap Wine Cellars Artemis Cabernet Sauvignon", "레드 · 까베르네 소비뇽", 14.5, "미국", "나파 밸리", "Stag's Leap Wine Cellars", 110000, "Cabernet Sauvignon"],
     ["샤또 몬텔레나 샤르도네", "Chateau Montelena Chardonnay", "화이트 · 샤르도네", 13.5, "미국", "나파 밸리", "Chateau Montelena", 120000, "Chardonnay"],
