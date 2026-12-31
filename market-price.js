@@ -87,4 +87,19 @@
   // 확인 못 한 고급 브랜드의 '등급 고정값'은 브랜드를 반영하지 못하므로 현지가를 보여 주지 않는다
   const BRAND = /juyondai|aramasa|jikon|kokuryu|dassai|kubota|hakkaisan|isojiman/i;
   for (const it of all) if (it.cat === "sake" && it.price && !it.price.mk && /등급 기준/.test(it.price.basis || "") && BRAND.test(it.en)) it.price.noJp = true;
+  // v420: 국내 판매점 표시가를 검색해 확인한 와인 [이름, 최저, 최고, 대표값] (원, 750ml, 2026년 12월 검색. 데일리샷·키햐, 지라르댕은 Wine-Searcher 국내가 포함). 대표값이 없으면 가운데 값
+  const KRW_SEEN = [
+    ["Pierre Girardin Bourgogne Chardonnay Éclat de Calcaire", 95000, 146000, 108000], ["Louis Jadot Bourgogne Pinot Noir", 44900, 55000], ["William Fèvre Chablis", 58000, 74000],
+    ["모엣 샹동 임페리얼 브뤼", 61900, 75000], ["뵈브 클리코 옐로 라벨", 69700, 101900], ["페리에 주에 벨 에포크", 235000, 342900, 270000], ["클라우디 베이 소비뇽 블랑", 45000, 52900],
+    ["몬테스 알파 카베르네 소비뇽", 27900, 46000, 31000], ["몬테스 알파 엠", 145000, 145000], ["몬테스 퍼플 엔젤", 169000, 169000], ["알마비바", 299000, 399000, 330000], ["돈 멜초", 235000, 279800],
+    ["샤또 딸보", 116000, 154000, 127900], ["케이머스 카베르네 소비뇽", 129600, 155000], ["펜폴즈 빈 389", 141000, 150000], ["마시 코스타세라 아마로네", 118000, 122000],
+    ["반피 브루넬로 디 몬탈치노", 97900, 97900], ["가야 바르바레스코", 500000, 580000],
+  ];
+  for (const [n, lo, hi, main] of KRW_SEEN) for (const it of all) if (it.cat === "wine" && (it.ko === n || it.en === n) && it.price) {
+    const p = it.price; p.krw = main || Math.round((lo + hi) / 2000) * 1000; p.seen = "2026.12"; p.seenR = lo === hi ? [lo] : [lo, hi];
+  }
+  // v420: 국내가 없이 미국 소매가만 있던 수입 와인은 '현지 추정'(미국가 ÷ 1.3)만 보여 국내 가격보다 크게 낮았다 → 국내 추정가를 넣는다.
+  // 배수 1.35 = 위 18종의 국내 판매가 ÷ 미국 소매가의 중간값(0.9~1.9배). 20달러 미만 대중 와인은 확인한 값이 없어 그대로 둔다
+  for (const it of all) { const p = it.price; if (it.cat !== "wine" || !p?.usd || p.krw || p.mk || it.country === "대한민국") continue;
+    const mid = (p.usd[0] + p.usd[1]) / 2; if (mid >= 20) p.krw = Math.round(mid * 1.35 * (FX.KRW || 1400) / 1000) * 1000; }
 })();

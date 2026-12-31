@@ -561,7 +561,7 @@ const usdBand = (u) => { if (!u) return ""; const d = 10 ** Math.max(0, Math.flo
 const refUSD = (it) => (KR ? (krwOf(it) || 0) / (fxRate("KRW") || 1400) || null : usdOf(it));   // 정렬·합계용 (화면에 보이는 값과 같은 기준)
 const priceLong = (it) => (KR ? krwBand(krwOf(it)) : usdBand(usdOf(it)));
 const priceShort = (it) => priceLong(it).replace("약 ", "");   // 좁은 칸용 (옆에 '추정'이라고 적혀 있음)
-const priceTag = (it) => (it.price?.basis === "직접 입력" ? "직접 입력" : it.price?.seen ? "판매가 (2026.12 검색)" : KR && it.price?.krw ? "국내 추정" : it.price?.mk ? (it.price.mk.lo ? (it.price.mk.g ? "해외 시세" : "현지 시세") : "현지 정가") : "현지 추정");
+const priceTag = (it) => (it.price?.basis === "직접 입력" ? "직접 입력" : it.price?.seen && (KR || it.country === "대한민국") ? (it.price.seenR ? "국내 판매가" : "판매가 (2026.12 검색)") : KR && it.price?.krw ? "국내 추정" : it.price?.mk ? (it.price.mk.lo ? (it.price.mk.g ? "해외 시세" : "현지 시세") : "현지 정가") : "현지 추정");
 
 /* ───────── 라우팅 ───────── */
 // 탭 화면에서 검색어를 입력하기 시작하면 기록을 하나 쌓아 둔다 → 휴대폰 '뒤로'를 누르면 다른 탭으로 가지 않고 검색만 지워진다
@@ -1478,13 +1478,14 @@ function mkPrice(j, cur) {
 function panePrice(it) {
   const p = it.price || {}, usd = p.noJp && !(KR && p.krw) ? null : usdOf(it);
   return `<div class="panel">
-      ${usd ? `<h3>참고 가격 <span class="est-tag">${p.mk && !(KR && p.krw) ? (p.mk.lo ? "시세" : "정가") : "추정"}</span></h3>
+      ${usd ? `<h3>참고 가격 <span class="est-tag">${p.mk && !(KR && p.krw) ? (p.mk.lo ? "시세" : "정가") : KR && p.seen ? "판매가" : "추정"}</span></h3>
       <div class="price-card"><div class="price-big">${esc(priceLong(it))}</div>
         <div class="price-sub">${KR && p.krw ? "국내에서 살 때" : p.mk?.g ? "해외 평균 판매가" : (KR ? esc(it.country || "") + " " : "") + "현지에서 살 때"} · ${it.cat === "sake" ? "720ml" : it.cat === "beer" || it.cat === "soju" || it.cat === "makgeolli" ? "1병" : p.mk && it.cat === "baijiu" ? "500ml" : p.mk && it.cat === "whisky" && p.cur !== "USD" ? "700ml" : "750ml"} 기준</div>
+        ${KR && p.seenR ? `<div class="price-sub">국내 판매점 표시가 ${p.seenR.map((v) => v.toLocaleString("ko-KR")).join("~")}원</div><div class="price-sub">2026년 12월 검색 기준</div>` : ""}
         ${p.mk ? mkPrice(p.mk, p.cur) : p.noJp ? `<div class="price-sub">일본 현지 시세는 아래 링크에서 확인하세요</div>` : KR && p.krw && p.cur !== "KRW" ? `<div class="price-sub">${esc(it.country || "")} 현지에서는 ${esc(krwBand(usd * (fxRate("KRW") || 1400)))}</div>` : ""}</div>` : ""}
       <h3>최신 시세 확인</h3>
       <div class="linkbtns">${priceLinks(it).map(([n, url]) => `<a href="${safeUrl(url)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div>
-      <div class="notice">${p.mk ? "<span>시세는 판매 표시가와 낙찰가를 검색해 정리한 값이라 실제 거래가와 다를 수 있어요.</span> <span>실제 판매가는 위 사이트에서 확인하세요.</span>" : (usd ? "참고 가격은 실제 판매가가 아니라 대략 계산한 값이에요. 매장·빈티지에 따라 많이 달라질 수 있어요. " : "") + "실제 판매가는 위 사이트에서 확인하세요."}</div>
+      <div class="notice">${p.mk ? "<span>시세는 판매 표시가와 낙찰가를 검색해 정리한 값이라 실제 거래가와 다를 수 있어요.</span> <span>실제 판매가는 위 사이트에서 확인하세요.</span>" : (KR && p.seenR ? "국내 판매점 표시가를 검색해 정리한 값이라 매장·빈티지에 따라 달라질 수 있어요. " : usd ? "참고 가격은 실제 판매가가 아니라 대략 계산한 값이에요. 매장·빈티지에 따라 많이 달라질 수 있어요. " : "") + "실제 판매가는 위 사이트에서 확인하세요."}</div>
     </div>`;
 }
 function paneIngredients(it) {
@@ -2084,7 +2085,7 @@ function renderHowto() {
 window.SulApp = { histX, kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v419";
+const APP_VERSION = "2026.12-v420";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;
