@@ -1485,7 +1485,7 @@ function panePrice(it) {
         ${p.mk ? mkPrice(p.mk, p.cur) : p.noJp ? `<div class="price-sub">일본 현지 시세는 아래 링크에서 확인하세요</div>` : KR && p.krw && p.cur !== "KRW" ? `<div class="price-sub">${esc(it.country || "")} 현지에서는 ${esc(krwBand(usd * (fxRate("KRW") || 1400)))}</div>` : ""}</div>` : ""}
       <h3>최신 시세 확인</h3>
       <div class="linkbtns">${priceLinks(it).map(([n, url]) => `<a href="${safeUrl(url)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div>
-      <div class="notice">${p.mk ? "<span>시세는 판매 표시가와 낙찰가를 검색해 정리한 값이라 실제 거래가와 다를 수 있어요.</span> <span>실제 판매가는 위 사이트에서 확인하세요.</span>" : (KR && p.seenR ? "국내 판매점 표시가를 검색해 정리한 값이라 매장·빈티지에 따라 달라질 수 있어요. " : usd ? "참고 가격은 실제 판매가가 아니라 대략 계산한 값이에요. 매장·빈티지에 따라 많이 달라질 수 있어요. " : "") + "실제 판매가는 위 사이트에서 확인하세요."}</div>
+      <div class="notice">${p.mk && !(KR && p.seenR) ? "<span>시세는 판매 표시가와 낙찰가를 검색해 정리한 값이라 실제 거래가와 다를 수 있어요.</span> <span>실제 판매가는 위 사이트에서 확인하세요.</span>" : (KR && p.seenR ? "국내 판매점 표시가를 검색해 정리한 값이라 매장·빈티지에 따라 달라질 수 있어요. " : usd ? "참고 가격은 실제 판매가가 아니라 대략 계산한 값이에요. 매장·빈티지에 따라 많이 달라질 수 있어요. " : "") + "실제 판매가는 위 사이트에서 확인하세요."}</div>
     </div>`;
 }
 function paneIngredients(it) {
@@ -2085,7 +2085,7 @@ function renderHowto() {
 window.SulApp = { histX, kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v420";
+const APP_VERSION = "2026.12-v421";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;

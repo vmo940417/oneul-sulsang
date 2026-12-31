@@ -98,8 +98,27 @@
   for (const [n, lo, hi, main] of KRW_SEEN) for (const it of all) if (it.cat === "wine" && (it.ko === n || it.en === n) && it.price) {
     const p = it.price; p.krw = main || Math.round((lo + hi) / 2000) * 1000; p.seen = "2026.12"; p.seenR = lo === hi ? [lo] : [lo, hi];
   }
+  // v421: 위스키·코냑·중국술·사케의 국내 판매가 [id, 최저, 최고, 대표값] (원, 2026년 12월 검색. 데일리샷 가격 안내·판매점 표시가). 검색에서 같은 제품·표준 용량으로 확인한 것만 (해외직구 가격만 있는 것은 뺌)
+  const KRW_ID = [
+    ["glenfiddich-12", 62000, 64000], ["glenfiddich-15", 91000, 106000], ["glenfiddich-18", 157000, 220000], ["balvenie-12-dw", 89900, 98000],
+    ["macallan-12-sherry", 118000, 118000], ["macallan-12-dc", 94900, 94900], ["macallan-18-sherry", 449000, 449000], ["b-themacallan18yearsolddoublecask", 399000, 399000],
+    ["b-themacallan25yearsoldsherryoak", 3470000, 3850000], ["glenlivet-12", 59000, 69000], ["glenmorangie-10", 68000, 92000, 78000], ["lagavulin-16", 134000, 142000],
+    ["talisker-10", 67000, 69900], ["ardbeg-10", 90000, 90000], ["bowmore-12", 69000, 72000, 69000], ["dalmore-12", 99000, 99000],
+    ["jw-black", 38900, 59000], ["jw-blue", 245000, 295800, 259000], ["ballantines-17", 93000, 99000], ["ballantines-30", 480000, 480000], ["chivas-12", 39000, 65900],
+    ["royal-salute-21", 205000, 220000], ["yamazaki-12", 340000, 399000], ["hibiki-harmony", 148000, 148000], ["hibiki-21", 870000, 870000], ["b-hibiki30yearold", 6200000, 6200000],
+    ["kakubin", 27000, 27000], ["jameson", 29000, 34000], ["wild-turkey-101", 40000, 40000], ["woodford-reserve", 75000, 75000],
+    ["hennessy-vs", 64000, 68000], ["hennessy-vsop", 73000, 76000], ["hennessy-xo", 290000, 325400, 305000], ["hennessy-paradis", 1879000, 1879000],
+    ["remy-vsop", 71000, 77000], ["remy-1738", 114500, 117500, 115000],
+    ["moutai-feitian", 880000, 880000], ["b-moutaiprince", 160000, 160000], ["guojiao-1573", 285000, 285000], ["shuijingfang", 295000, 310000],
+    ["yantai-guniang", 14900, 16000], ["kongfujia", 14900, 14900], ["dassai-45", 50000, 54000, 53000],
+  ];
+  for (const [id, lo, hi, main] of KRW_ID) { const p = byId.get(id)?.price; if (p) { p.krw = main || Math.round((lo + hi) / 2000) * 1000; p.seen = "2026.12"; p.seenR = lo === hi ? [lo] : [lo, hi]; } }
   // v420: 국내가 없이 미국 소매가만 있던 수입 와인은 '현지 추정'(미국가 ÷ 1.3)만 보여 국내 가격보다 크게 낮았다 → 국내 추정가를 넣는다.
   // 배수 1.35 = 위 18종의 국내 판매가 ÷ 미국 소매가의 중간값(0.9~1.9배). 20달러 미만 대중 와인은 확인한 값이 없어 그대로 둔다
   for (const it of all) { const p = it.price; if (it.cat !== "wine" || !p?.usd || p.krw || p.mk || it.country === "대한민국") continue;
     const mid = (p.usd[0] + p.usd[1]) / 2; if (mid >= 20) p.krw = Math.round(mid * 1.35 * (FX.KRW || 1400) / 1000) * 1000; }
+  // v421: 시세를 따로 확인하지 않은 수입 위스키·코냑도 국내 추정가를 넣는다. 배수 = 위에서 확인한 국내 판매가 ÷ 미국 소매가의 중간값(위스키 0.93, 코냑 1.12).
+  // 사케·중국술은 확인한 표본이 적고 0.4~1.8배로 벌어져 추정하지 않는다
+  for (const it of all) { const p = it.price, k = { whisky: 0.93, cognac: 1.12 }[it.cat]; if (!k || !p?.usd || p.krw || p.mk || it.country === "대한민국") continue;
+    p.krw = Math.round((p.usd[0] + p.usd[1]) / 2 * k * (FX.KRW || 1400) / 1000) * 1000; }
 })();
