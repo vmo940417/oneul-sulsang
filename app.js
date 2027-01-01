@@ -1561,6 +1561,8 @@ const simKey = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[�
 
 const ORG_RE = /brewer|winery|wine\s?(?:maker|producer|estate)|distill|vineyard|sake|company|manufactur|producer|양조|주조|와이너리|증류|酒造|酒蔵|醸造|ワイナリー|蒸溜|蒸留/i;
 const PERSON_RE = /\b(?:actor|actress|singer|rapper|footballer|politician|born\s+\d|\(born)\b|배우|가수|\d{4}년\s*\d{1,2}월\s*\d{1,2}일\s*(?:~|-|출생|생)/i;
+// v422: 모회사 이름으로 찾은 사진은 다른 브랜드 로고가 나온다 (글렌모렌지 ← Moët Hennessy ← 헤네시 로고). 술 이름에 그 회사 이름이 있을 때만 쓴다
+const PARENT_RE = /mo[eë]t hennessy|lvmh|diageo|pernod ricard|beam suntory|suntory global|brown-forman|campari|bacardi|edrington|asahi group|ab inbev|anheuser|molson coors|heineken|carlsberg|constellation|treasury wine|gallo|the wine group/i;
 const PLACEHOLDER_RE = /확인\s*필요|미상|불명|미확인|unknown|n\/a|없음|^-+$/i;
 async function wikiSearchLang(lang, q, strict, orgOnly) {
   const s = await getJSON(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${enc(q)}&srlimit=4&format=json&origin=*`);
@@ -1793,12 +1795,14 @@ async function findPhoto(it) {
   }
   if (it.en) { try { const h = await wikidataSearch(it.en, "en"); if (h) { const d = await wikidata(h.qid); if (d.image) return { src: d.image, cap: "사진: 위키미디어 공용", href: `https://www.wikidata.org/wiki/${h.qid}` }; } } catch {} }
   const prod = String(it.producer || "").split(/[,(]/)[0].trim();
-  if (prod.length >= 3 && !PLACEHOLDER_RE.test(it.producer)) { try { const w = await wikiSearchLang("en", prod, true, true); if (w?.thumb) return { src: w.thumb, cap: `생산자 사진: ${w.title} (위키백과)`, href: w.url }; } catch {} }
+  const parent = prod.match(PARENT_RE)?.[0];
+  if (prod.length >= 3 && !PLACEHOLDER_RE.test(it.producer) && (!parent || simKey(it.en).includes(simKey(parent)))) { try { const w = await wikiSearchLang("en", prod, true, true); if (w?.thumb) return { src: w.thumb, cap: `생산자 사진: ${w.title} (위키백과)`, href: w.url }; } catch {} }
   return null;
 }
 async function loadPhoto(it) {
   const fig = $("#photo"); if (!fig) return;
-  const key = "img2." + it.id;
+  const key = "img3." + it.id;
+  store.del("img2." + it.id);   // v422 전에 찾아 둔 사진은 버리고 다시 찾는다
   let ph = store.get(key);
   // v382: 인터넷이 끊겼을 때 못 찾은 것은 '사진 없음'으로 남기지 않는다. 없던 사진도 30일 뒤 다시 찾아본다
   if (!ph || (ph.at && Date.now() - ph.at > 30 * 864e5)) {
@@ -1862,7 +1866,7 @@ function openEditor(it) {
       if (it.user) { const u = store.get("useritems", {}); u[it.id] = target; store.set("useritems", u); }
       else { const all = store.get("edits", {}); all[it.id] = { ...(all[it.id] || {}), ...f }; store.set("edits", all); }
     }
-    store.del("img2." + target.id);
+    store.del("img3." + target.id);
     buildIndex(); close(); toast("저장했어요 — 다음 검색부터 반영됩니다");
     go(`#/item/${enc(target.id)}/overview`);
   };
@@ -2085,7 +2089,7 @@ function renderHowto() {
 window.SulApp = { histX, kvRows, paneIngredients, paneRatings, usdOf, refUSD, krwOf, priceShort, priceLong, priceTag, searchGuard, goFromSearch, goBack, nameOf, altNames, labelThumb, LANG, $, view, esc, enc, go, store, setChrome, pagedList, itemRow, bindItems, segTabs, wireSeg, segOpen, tipRoom, openTip, closeTip, popTip, render, searchStack, wireClear, voiceInput, ICO, t, toast };
 $("#setBtn").onclick = () => go("#/settings");
 document.addEventListener("click", (e) => { if (e.target.closest(".h2-gear")) go("#/settings"); });
-const APP_VERSION = "2026.12-v421";
+const APP_VERSION = "2026.12-v422";
 // v266: 첫 실행 날짜 기록 — 나중에 유료화할 때 초기 사용자(평생 무료) 구분용. 화면에는 보이지 않음.
 if (!store.get("firstRun", null)) store.set("firstRun", { at: new Date().toISOString(), v: APP_VERSION });
 var CELLAR; window.SulApp.cellar = () => CELLAR;
